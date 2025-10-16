@@ -57,6 +57,14 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     _saveData();
   }
 
+  _addDrinkEntry(WaterEntry entry) {
+    setState(() {
+      _currentWater += entry.amount * entry.hydrationPercentage;
+      _history.add(entry);
+    });
+    _saveData();
+  }
+
   _setDailyGoal(double newGoal) {
     setState(() {
       _dailyGoal = newGoal;
@@ -87,6 +95,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
         dailyGoal: _dailyGoal,
         history: _history,
         onAddWater: _addWater,
+        onAddDrinkEntry: _addDrinkEntry,
         onReset: _resetDaily,
       ),
       StatisticsScreen(history: _history),

@@ -3,12 +3,14 @@ import '../models/water_entry.dart';
 import '../widgets/water_bottle_progress.dart';
 import '../widgets/quick_add_buttons.dart';
 import '../widgets/day_summary.dart';
+import '../widgets/drink_selection_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   final double currentWater;
   final double dailyGoal;
   final List<WaterEntry> history;
   final Function(double) onAddWater;
+  final Function(WaterEntry) onAddDrinkEntry;
   final VoidCallback onReset;
 
   const HomeScreen({
@@ -17,6 +19,7 @@ class HomeScreen extends StatefulWidget {
     required this.dailyGoal,
     required this.history,
     required this.onAddWater,
+    required this.onAddDrinkEntry,
     required this.onReset,
   }) : super(key: key);
 
@@ -44,63 +47,17 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   _showAddWaterDialog() {
-    TextEditingController controller = TextEditingController();
-
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Add Water'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: controller,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Amount (ml)',
-                  border: OutlineInputBorder(),
-                  suffixText: 'ml',
-                ),
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [100, 250, 500].map((amount) {
-                  return ElevatedButton(
-                    onPressed: () {
-                      controller.text = amount.toString();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue[100],
-                      foregroundColor: Colors.blue[800],
-                      shape: CircleBorder(),
-                      padding: EdgeInsets.all(15),
-                    ),
-                    child: Text('$amount'),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (controller.text.isNotEmpty) {
-                  double amount = double.tryParse(controller.text) ?? 0.0;
-                  if (amount > 0) {
-                    widget.onAddWater(amount);
-                    Navigator.of(context).pop();
-                  }
-                }
-              },
-              child: Text('Add'),
-            ),
-          ],
+        return DrinkSelectionDialog(
+          onDrinkSelected: (entry) {
+            widget.onAddDrinkEntry(entry);
+            setState(() {
+              _animationController.reset();
+              _animationController.forward();
+            });
+          },
         );
       },
     );
