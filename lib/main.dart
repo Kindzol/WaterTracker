@@ -129,6 +129,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
           ],
           currentIndex: _selectedIndex,
           selectedItemColor: Colors.blue[800],
+          unselectedItemColor: Colors.grey[600],
           onTap: _onItemTapped,
         ),
       ),
