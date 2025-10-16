@@ -105,7 +105,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     ];
 
     return MaterialApp(
-      title: 'Water Tracker',
+      title: 'WaterMate',
       theme: ThemeData(
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
