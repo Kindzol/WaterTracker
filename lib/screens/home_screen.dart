@@ -11,50 +11,52 @@ class HomeScreen extends StatefulWidget {
   _HomeScreenState createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   double _currentWater = 0.0;
   double _dailyGoal = 2000.0;
   List<WaterEntry> _history = [];
-  
+
   late AnimationController _animationController;
-  
+
   @override
   void initState() {
     super.initState();
     _loadData();
-    
+
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
     );
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
     super.dispose();
   }
-  
+
   _loadData() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       _currentWater = prefs.getDouble('currentWater') ?? 0.0;
       _dailyGoal = prefs.getDouble('dailyGoal') ?? 2000.0;
-      
+
       final historyJson = prefs.getStringList('waterHistory') ?? [];
-      _history = historyJson.map((entry) => WaterEntry.fromJson(entry)).toList();
+      _history =
+          historyJson.map((entry) => WaterEntry.fromJson(entry)).toList();
     });
   }
-  
+
   _saveData() async {
     final prefs = await SharedPreferences.getInstance();
     prefs.setDouble('currentWater', _currentWater);
     prefs.setDouble('dailyGoal', _dailyGoal);
-    
+
     final historyJson = _history.map((entry) => entry.toJson()).toList();
     prefs.setStringList('waterHistory', historyJson);
   }
-  
+
   _addWater(double amount) {
     setState(() {
       _currentWater += amount;
@@ -64,25 +66,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
     _saveData();
   }
-  
+
   _setDailyGoal(double newGoal) {
     setState(() {
       _dailyGoal = newGoal;
     });
     _saveData();
   }
-  
+
   _resetDaily() {
     setState(() {
       _currentWater = 0.0;
-      _history.add(WaterEntry(amount: 0.0, dateTime: DateTime.now(), isReset: true));
+      _history.add(
+          WaterEntry(amount: 0.0, dateTime: DateTime.now(), isReset: true));
     });
     _saveData();
   }
-  
+
   _showAddWaterDialog() {
     TextEditingController controller = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -142,10 +145,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       },
     );
   }
-  
+
   _showSettingsDialog() {
-    TextEditingController controller = TextEditingController(text: _dailyGoal.toInt().toString());
-    
+    TextEditingController controller =
+        TextEditingController(text: _dailyGoal.toInt().toString());
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -186,12 +190,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       },
     );
   }
-  
+
   @override
   Widget build(BuildContext context) {
     double progress = _currentWater / _dailyGoal;
     if (progress > 1.0) progress = 1.0;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -208,45 +212,48 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => HistoryScreen(history: _history)),
+                MaterialPageRoute(
+                    builder: (context) => HistoryScreen(history: _history)),
               );
             },
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Progress visualization
-          WaterBottleProgress(
-            currentWater: _currentWater,
-            dailyGoal: _dailyGoal,
-            progress: progress,
-            animationController: _animationController,
-          ),
-          
-          SizedBox(height: 20),
-          
-          // Quick add buttons
-          QuickAddButtons(onAddWater: _addWater),
-          
-          SizedBox(height: 20),
-          
-          // Main add water button
-          _buildMainAddButton(),
-          
-          Spacer(),
-          
-          // Day summary
-          DaySummary(
-            currentWater: _currentWater,
-            dailyGoal: _dailyGoal,
-            onReset: _resetDaily,
-          ),
-        ],
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Progress visualization
+            WaterBottleProgress(
+              currentWater: _currentWater,
+              dailyGoal: _dailyGoal,
+              progress: progress,
+              animationController: _animationController,
+            ),
+
+            SizedBox(height: 20),
+
+            // Quick add buttons
+            QuickAddButtons(onAddWater: _addWater),
+
+            SizedBox(height: 20),
+
+            // Main add water button
+            _buildMainAddButton(),
+
+            SizedBox(height: 20),
+
+            // Day summary
+            DaySummary(
+              currentWater: _currentWater,
+              dailyGoal: _dailyGoal,
+              onReset: _resetDaily,
+            ),
+          ],
+        ),
       ),
     );
   }
-  
+
   Widget _buildMainAddButton() {
     return Column(
       children: [
