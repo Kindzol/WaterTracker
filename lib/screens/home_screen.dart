@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 import '../models/water_entry.dart';
 import '../widgets/water_bottle_progress.dart';
 import '../widgets/quick_add_buttons.dart';
@@ -42,9 +43,8 @@ class _HomeScreenState extends State<HomeScreen>
   ];
 
   String _getDailyTip() {
-    DateTime now = DateTime.now();
-    int dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays + 1;
-    return _dailyTips[dayOfYear % _dailyTips.length];
+    Random random = Random();
+    return _dailyTips[random.nextInt(_dailyTips.length)];
   }
 
   @override
@@ -172,56 +172,43 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildMainAddButton() {
-    return Column(
-      children: [
-        Container(
-          width: 150,
-          height: 150,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Ripple animation
-              AnimatedBuilder(
-                animation: _animationController,
-                builder: (context, child) {
-                  return Container(
-                    width: 120 + (_animationController.value * 30),
-                    height: 120 + (_animationController.value * 30),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                  );
-                },
-              ),
-              // Main button
-              ElevatedButton(
-                onPressed: _showAddWaterDialog,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  shape: CircleBorder(),
-                  padding: EdgeInsets.all(30),
-                  elevation: 10,
+    return Container(
+      width: 120,
+      height: 120,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Ripple animation
+          AnimatedBuilder(
+            animation: _animationController,
+            builder: (context, child) {
+              return Container(
+                width: 90 + (_animationController.value * 30),
+                height: 90 + (_animationController.value * 30),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.1),
+                  shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.add,
-                  size: 40,
-                  color: Colors.white,
-                ),
-              ),
-            ],
+              );
+            },
           ),
-        ),
-        SizedBox(height: 10),
-        Text(
-          'ADD WATER',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.blue[700],
+          // Main button
+          ElevatedButton(
+            onPressed: _showAddWaterDialog,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              shape: CircleBorder(),
+              padding: EdgeInsets.all(20),
+              elevation: 10,
+            ),
+            child: Icon(
+              Icons.add,
+              size: 30,
+              color: Colors.white,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
