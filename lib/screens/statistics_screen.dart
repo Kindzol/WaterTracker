@@ -366,7 +366,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           barRods: [
             BarChartRodData(
               toY: value,
-              color: Colors.blue,
+              color: _getDrinkColor(key),
               width: 20,
             ),
           ],
@@ -375,5 +375,24 @@ class _StatisticsScreenState extends State<StatisticsScreen>
       index++;
     });
     return groups;
+  }
+
+  Color _getDrinkColor(String drinkType) {
+    switch (drinkType) {
+      case 'Water':
+        return Colors.blue;
+      case 'Coffee':
+        return Colors.brown;
+      case 'Tea':
+        return Colors.orange;
+      case 'Soda':
+        return Colors.red;
+      case 'Juice':
+        return Colors.green;
+      case 'Milk':
+        return Colors.white;
+      default:
+        return Colors.blue;
+    }
   }
 }
