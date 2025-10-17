@@ -31,6 +31,22 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
 
+  final List<String> _dailyTips = [
+    "Stay hydrated to boost your energy levels throughout the day!",
+    "Drinking water helps maintain healthy skin and reduces dryness.",
+    "Proper hydration improves brain function and concentration.",
+    "Water aids in digestion and prevents constipation.",
+    "Hydration is key for regulating body temperature.",
+    "Drinking enough water can help control calories and reduce overeating.",
+    "Water supports joint health and reduces the risk of injury.",
+  ];
+
+  String _getDailyTip() {
+    DateTime now = DateTime.now();
+    int dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays + 1;
+    return _dailyTips[dayOfYear % _dailyTips.length];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -70,14 +86,59 @@ class _HomeScreenState extends State<HomeScreen>
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text('Add Water'),
-        backgroundColor: Colors.blue[700],
-        elevation: 0,
-      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
+            // Daily Health Tip Box
+            Container(
+              margin: EdgeInsets.all(20),
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.withOpacity(0.1),
+                    blurRadius: 5,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.lightbulb,
+                    color: Colors.blue[700],
+                    size: 30,
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Daily Health Tip',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue[800],
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          _getDailyTip(),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.blue[600],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
             // Progress visualization
             WaterBottleProgress(
               currentWater: widget.currentWater,

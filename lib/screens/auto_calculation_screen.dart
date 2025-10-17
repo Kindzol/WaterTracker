@@ -18,6 +18,8 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
   String _gender = 'Male';
   String _activityLevel = 'Moderate';
   String _weather = 'Normal';
+  bool _isPregnant = false;
+  bool _isBreastfeeding = false;
 
   @override
   void initState() {
@@ -33,6 +35,8 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
       _gender = prefs.getString('gender') ?? 'Male';
       _activityLevel = prefs.getString('activityLevel') ?? 'Moderate';
       _weather = prefs.getString('weather') ?? 'Normal';
+      _isPregnant = prefs.getBool('isPregnant') ?? false;
+      _isBreastfeeding = prefs.getBool('isBreastfeeding') ?? false;
     });
   }
 
@@ -43,6 +47,8 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
     prefs.setString('gender', _gender);
     prefs.setString('activityLevel', _activityLevel);
     prefs.setString('weather', _weather);
+    prefs.setBool('isPregnant', _isPregnant);
+    prefs.setBool('isBreastfeeding', _isBreastfeeding);
   }
 
   double _calculateWaterGoal() {
@@ -59,6 +65,12 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
 
     // Gender adjustment
     if (_gender == 'Female') base *= 0.9;
+
+    // Pregnancy adjustment (only for females)
+    if (_gender == 'Female' && _isPregnant) base += 750;
+
+    // Breastfeeding adjustment (only for females)
+    if (_gender == 'Female' && _isBreastfeeding) base += 700;
 
     // Activity level adjustment
     switch (_activityLevel) {
@@ -101,10 +113,6 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Auto Calculate Goal'),
-        backgroundColor: Colors.blue[700],
-      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(20),
         child: Form(
@@ -206,6 +214,21 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                 }).toList(),
                 onChanged: (value) => setState(() => _weather = value!),
               ),
+              if (_gender == 'Female') ...[
+                SizedBox(height: 16),
+                CheckboxListTile(
+                  title: Text('Are you pregnant?'),
+                  value: _isPregnant,
+                  onChanged: (value) => setState(() => _isPregnant = value!),
+                ),
+                SizedBox(height: 16),
+                CheckboxListTile(
+                  title: Text('Are you breastfeeding?'),
+                  value: _isBreastfeeding,
+                  onChanged: (value) =>
+                      setState(() => _isBreastfeeding = value!),
+                ),
+              ],
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () {

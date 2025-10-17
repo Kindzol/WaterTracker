@@ -4,14 +4,14 @@ import '../models/water_entry.dart';
 
 class HistoryScreen extends StatelessWidget {
   final List<WaterEntry> history;
-  
+
   HistoryScreen({required this.history});
-  
+
   @override
   Widget build(BuildContext context) {
     // Group entries by day
     Map<String, double> dailyTotals = {};
-    
+
     for (var entry in history) {
       String date = DateFormat('yyyy-MM-dd').format(entry.dateTime);
       if (!dailyTotals.containsKey(date)) {
@@ -19,16 +19,12 @@ class HistoryScreen extends StatelessWidget {
       }
       dailyTotals[date] = dailyTotals[date]! + entry.amount;
     }
-    
+
     // Convert to list and sort by date (newest first)
     var sortedEntries = dailyTotals.entries.toList();
     sortedEntries.sort((a, b) => b.key.compareTo(a.key));
-    
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('History'),
-        backgroundColor: Colors.blue[700],
-      ),
       body: sortedEntries.isEmpty
           ? Center(
               child: Text(
@@ -42,7 +38,7 @@ class HistoryScreen extends StatelessWidget {
                 var entry = sortedEntries[index];
                 DateTime date = DateTime.parse(entry.key);
                 String formattedDate = DateFormat('MMM dd, yyyy').format(date);
-                
+
                 return Container(
                   margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   padding: EdgeInsets.all(16),

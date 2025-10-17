@@ -32,10 +32,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Settings'),
-        backgroundColor: Colors.blue[700],
-      ),
       body: Padding(
         padding: EdgeInsets.all(20),
         child: Column(

@@ -29,10 +29,6 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     List<FlSpot> chartData = _getChartData();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Statistics'),
-        backgroundColor: Colors.blue[700],
-      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(20),
         child: Column(
