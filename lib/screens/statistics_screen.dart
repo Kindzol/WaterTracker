@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../models/water_entry.dart';
 import 'package:intl/intl.dart';
+import 'dart:collection';
 
 class StatisticsScreen extends StatefulWidget {
   final List<WaterEntry> history;
@@ -97,17 +98,44 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                   height: 300,
                   child: LineChart(
                     LineChartData(
-                      gridData: FlGridData(show: true),
+                      minX: 0,
+                      maxX: _selectedPeriod == 'Week' ? 6 : 11,
+                      gridData: FlGridData(
+                        show: true,
+                        getDrawingHorizontalLine: (value) {
+                          return FlLine(
+                            color: Colors.grey.withOpacity(0.3),
+                            strokeWidth: 1,
+                          );
+                        },
+                        getDrawingVerticalLine: (value) {
+                          // For week view, only show vertical lines at integer positions (0-6)
+                          if (_selectedPeriod == 'Week' && value == value.toDouble()) {
+                            return FlLine(
+                              color: Colors.grey.withOpacity(0.3),
+                              strokeWidth: 1,
+                            );
+                          }
+                          // For month view, use default behavior
+                          return FlLine(
+                            color: Colors.grey.withOpacity(0.1),
+                            strokeWidth: 1,
+                          );
+                        },
+                      ),
                       titlesData: FlTitlesData(
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
+                            reservedSize: 30,
                             getTitlesWidget: (value, meta) {
                               return Text(
                                 _getBottomTitle(value.toInt()),
                                 style: TextStyle(fontSize: 12),
                               );
                             },
+                            // This is the key fix - specify exactly where to put titles for week view
+                            interval: _selectedPeriod == 'Week' ? 1 : null,
                           ),
                         ),
                         leftTitles: AxisTitles(
@@ -119,10 +147,8 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                             reservedSize: 40,
                           ),
                         ),
-                        topTitles: AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
+                        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                       ),
                       borderData: FlBorderData(show: true),
                       lineBarsData: [
@@ -140,6 +166,77 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+            SizedBox(height: 30),
+            Text(
+              'Drink Types Chart',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue[800],
+              ),
+            ),
+            SizedBox(height: 20),
+            Card(
+              elevation: 5,
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 300,
+                      child: BarChart(
+                        BarChartData(
+                          gridData: FlGridData(show: true),
+                          titlesData: FlTitlesData(
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (value, meta) {
+                                  var totals = _getDrinkTypeTotals();
+                                  var keys = totals.keys.toList();
+                                  if (value.toInt() < keys.length) {
+                                    return Text(
+                                      keys[value.toInt()],
+                                      style: TextStyle(fontSize: 10),
+                                    );
+                                  }
+                                  return Text('');
+                                },
+                                reservedSize: 40,
+                              ),
+                            ),
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (value, meta) {
+                                  return Text('${value.toInt()}ml');
+                                },
+                                reservedSize: 40,
+                              ),
+                            ),
+                            topTitles: AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                          ),
+                          borderData: FlBorderData(show: true),
+                          barGroups: _getBarGroups(),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'The most consumed drink was: ${_getMostFrequentDrink()}',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.blue[700],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -169,12 +266,24 @@ class _StatisticsScreenState extends State<StatisticsScreen>
   List<FlSpot> _getChartData() {
     List<FlSpot> spots = [];
     DateTime now = DateTime.now();
-    int days = _selectedPeriod == 'Week' ? 7 : 30;
 
-    for (int i = days - 1; i >= 0; i--) {
-      DateTime date = now.subtract(Duration(days: i));
-      double dailyTotal = _getDailyTotal(date);
-      spots.add(FlSpot((days - 1 - i).toDouble(), dailyTotal));
+    if (_selectedPeriod == 'Week') {
+      // Znajdź najbliższy poniedziałek (początek tygodnia)
+      DateTime startOfWeek = _getStartOfWeek(now);
+
+      // Generuj dane dla 7 dni od poniedziałku do niedzieli
+      for (int i = 0; i < 7; i++) {
+        DateTime date = startOfWeek.add(Duration(days: i));
+        double dailyTotal = _getDailyTotal(date);
+        spots.add(FlSpot(i.toDouble(), dailyTotal));
+      }
+    } else {
+      // Month: current year from January to December
+      for (int i = 0; i < 12; i++) {
+        DateTime monthStart = DateTime(now.year, i + 1, 1);
+        double monthlyTotal = _getMonthlyTotal(monthStart);
+        spots.add(FlSpot(i.toDouble(), monthlyTotal));
+      }
     }
 
     return spots;
@@ -192,15 +301,79 @@ class _StatisticsScreenState extends State<StatisticsScreen>
         .fold(0.0, (sum, entry) => sum + entry.amount);
   }
 
-  String _getBottomTitle(int index) {
-    DateTime now = DateTime.now();
-    int days = _selectedPeriod == 'Week' ? 7 : 30;
-    DateTime date = now.subtract(Duration(days: days - 1 - index));
+  double _getMonthlyTotal(DateTime monthStart) {
+    DateTime startOfMonth = DateTime(monthStart.year, monthStart.month, 1);
+    DateTime endOfMonth = DateTime(monthStart.year, monthStart.month + 1, 1);
 
+    return widget.history
+        .where((entry) =>
+            !entry.isReset &&
+            entry.dateTime.isAfter(startOfMonth) &&
+            entry.dateTime.isBefore(endOfMonth))
+        .fold(0.0, (sum, entry) => sum + entry.amount);
+  }
+
+  DateTime _getStartOfWeek(DateTime date) {
+    // Oblicz ile dni trzeba cofnąć aby dotrzeć do poniedziałku
+    // DateTime.weekday: 1 = Monday, 7 = Sunday
+    int daysFromMonday = date.weekday - 1;
+    return DateTime(date.year, date.month, date.day).subtract(Duration(days: daysFromMonday));
+  }
+
+  String _getBottomTitle(int index) {
     if (_selectedPeriod == 'Week') {
+      DateTime startOfWeek = _getStartOfWeek(DateTime.now());
+      DateTime date = startOfWeek.add(Duration(days: index));
       return DateFormat('E').format(date); // Mon, Tue, etc.
     } else {
-      return DateFormat('d').format(date); // 1, 2, 3, etc.
+      // Month: show month names from Jan to Dec
+      DateTime monthDate = DateTime(DateTime.now().year, index + 1, 1);
+      return DateFormat('MMM').format(monthDate); // Jan, Feb, etc.
     }
+  }
+
+  Map<String, double> _getDrinkTypeTotals() {
+    Map<String, double> totals = {};
+    DateTime now = DateTime.now();
+    int days = _selectedPeriod == 'Week' ? 7 : 30;
+    DateTime startDate = now.subtract(Duration(days: days - 1));
+
+    for (var entry in widget.history) {
+      if (!entry.isReset && entry.dateTime.isAfter(startDate)) {
+        totals[entry.drinkType] = (totals[entry.drinkType] ?? 0) + entry.amount;
+      }
+    }
+
+    return totals;
+  }
+
+  String _getMostFrequentDrink() {
+    var totals = _getDrinkTypeTotals();
+    if (totals.isEmpty) return 'None';
+
+    var sorted = totals.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return sorted.first.key;
+  }
+
+  List<BarChartGroupData> _getBarGroups() {
+    var totals = _getDrinkTypeTotals();
+    List<BarChartGroupData> groups = [];
+    int index = 0;
+    totals.forEach((key, value) {
+      groups.add(
+        BarChartGroupData(
+          x: index,
+          barRods: [
+            BarChartRodData(
+              toY: value,
+              color: Colors.blue,
+              width: 20,
+            ),
+          ],
+        ),
+      );
+      index++;
+    });
+    return groups;
   }
 }
