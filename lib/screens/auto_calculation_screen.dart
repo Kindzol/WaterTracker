@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AutoCalculationScreen extends StatefulWidget {
   final Function(double) onGoalCalculated;
@@ -110,172 +111,511 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
     return base;
   }
 
+  Widget _buildInputCard(String title, Widget child) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(
+          color: Colors.blue.withOpacity(0.1),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.blue[800],
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStyledTextField({
+    required String label,
+    required String initialValue,
+    required Function(String) onChanged,
+    required String? Function(String?) validator,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return TextFormField(
+      initialValue: initialValue,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.poppins(color: Colors.blue[700]),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue[700]!),
+        ),
+        filled: true,
+        fillColor: Colors.blue[50]!.withOpacity(0.3),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+      style: GoogleFonts.poppins(color: Colors.blue[900]),
+      keyboardType: keyboardType,
+      validator: validator,
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildStyledDropdown({
+    required String label,
+    required String value,
+    required List<String> items,
+    required Function(String?) onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.poppins(color: Colors.blue[700]),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue[700]!),
+        ),
+        filled: true,
+        fillColor: Colors.blue[50]!.withOpacity(0.3),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      style: GoogleFonts.poppins(color: Colors.blue[900]),
+      items: items.map((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildStyledCheckbox({
+    required String title,
+    required bool value,
+    required Function(bool?) onChanged,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: value ? Colors.blue[500] : Colors.transparent,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: value ? Colors.blue[500]! : Colors.grey[400]!,
+                width: 2,
+              ),
+            ),
+            child: Checkbox(
+              value: value,
+              onChanged: onChanged,
+              activeColor: Colors.transparent,
+              checkColor: Colors.white,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.blue[800],
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final calculatedGoal = _calculateWaterGoal();
+
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.all(20),
           child: Column(
+            children: [
+              // Header
+              _buildAppHeader(),
+              
+              const SizedBox(height: 24),
+
+              // Calculator Card
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.blue.withOpacity(0.15),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                  border: Border.all(
+                    color: Colors.blue.withOpacity(0.1),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.blue[100],
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.calculate_outlined,
+                        color: Colors.blue[700],
+                        size: 28,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Smart Water Calculator',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue[900],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Get personalized daily water goal based on your lifestyle',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: Colors.blue[800],
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    // Personal Information
+                    _buildInputCard(
+                      'Personal Information',
+                      Column(
+                        children: [
+                          _buildStyledTextField(
+                            label: 'Weight (kg)',
+                            initialValue: _weight.toString(),
+                            onChanged: (value) =>
+                                setState(() => _weight = double.tryParse(value) ?? _weight),
+                            validator: (value) {
+                              if (value == null || value.isEmpty)
+                                return 'Please enter weight';
+                              double? w = double.tryParse(value);
+                              if (w == null || w <= 0) return 'Please enter valid weight';
+                              return null;
+                            },
+                            keyboardType: TextInputType.number,
+                          ),
+                          const SizedBox(height: 12),
+                          _buildStyledTextField(
+                            label: 'Age',
+                            initialValue: _age.toString(),
+                            onChanged: (value) =>
+                                setState(() => _age = int.tryParse(value) ?? _age),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) return 'Please enter age';
+                              int? a = int.tryParse(value);
+                              if (a == null || a <= 0) return 'Please enter valid age';
+                              return null;
+                            },
+                            keyboardType: TextInputType.number,
+                          ),
+                          const SizedBox(height: 12),
+                          _buildStyledDropdown(
+                            label: 'Gender',
+                            value: _gender,
+                            items: ['Male', 'Female'],
+                            onChanged: (value) => setState(() => _gender = value!),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Lifestyle Factors
+                    _buildInputCard(
+                      'Lifestyle Factors',
+                      Column(
+                        children: [
+                          _buildStyledDropdown(
+                            label: 'Activity Level',
+                            value: _activityLevel,
+                            items: [
+                              'Sedentary',
+                              'Light',
+                              'Moderate',
+                              'Active',
+                              'Very Active'
+                            ],
+                            onChanged: (value) => setState(() => _activityLevel = value!),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildStyledDropdown(
+                            label: 'Weather',
+                            value: _weather,
+                            items: ['Cold', 'Normal', 'Hot', 'Very Hot'],
+                            onChanged: (value) => setState(() => _weather = value!),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Special Conditions (only for females)
+                    if (_gender == 'Female') 
+                      _buildInputCard(
+                        'Special Conditions',
+                        Column(
+                          children: [
+                            _buildStyledCheckbox(
+                              title: 'Are you pregnant?',
+                              value: _isPregnant,
+                              onChanged: (value) => setState(() => _isPregnant = value!),
+                            ),
+                            _buildStyledCheckbox(
+                              title: 'Are you breastfeeding?',
+                              value: _isBreastfeeding,
+                              onChanged: (value) => setState(() => _isBreastfeeding = value!),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Result Card
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.blue.withOpacity(0.4),
+                      blurRadius: 15,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'Your Recommended Daily Goal',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${calculatedGoal.toInt()} ml',
+                      style: GoogleFonts.poppins(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'This is an estimate based on your inputs. Adjust as needed.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 10,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Calculate Button
+              Container(
+                width: double.infinity,
+                height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.blue.withOpacity(0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      _saveData();
+                      widget.onGoalCalculated(calculatedGoal);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Daily goal set to ${calculatedGoal.toInt()} ml! 💧',
+                            style: GoogleFonts.poppins(),
+                          ),
+                          backgroundColor: Colors.blue[700],
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue[600],
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: Text(
+                    'Set This Goal',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppHeader() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Calculate Your Daily Water Goal',
-                style: TextStyle(
-                  fontSize: 24,
+                'Auto Calculation',
+                style: GoogleFonts.poppins(
+                  fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[800],
+                  color: Colors.blue[900],
+                  letterSpacing: -0.5,
                 ),
               ),
-              SizedBox(height: 20),
-              TextFormField(
-                initialValue: _weight.toString(),
-                decoration: InputDecoration(
-                  labelText: 'Weight (kg)',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty)
-                    return 'Please enter weight';
-                  double? w = double.tryParse(value);
-                  if (w == null || w <= 0) return 'Please enter valid weight';
-                  return null;
-                },
-                onChanged: (value) =>
-                    _weight = double.tryParse(value) ?? _weight,
-              ),
-              SizedBox(height: 16),
-              TextFormField(
-                initialValue: _age.toString(),
-                decoration: InputDecoration(
-                  labelText: 'Age',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) return 'Please enter age';
-                  int? a = int.tryParse(value);
-                  if (a == null || a <= 0) return 'Please enter valid age';
-                  return null;
-                },
-                onChanged: (value) => _age = int.tryParse(value) ?? _age,
-              ),
-              SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                value: _gender,
-                decoration: InputDecoration(
-                  labelText: 'Gender',
-                  border: OutlineInputBorder(),
-                ),
-                items: ['Male', 'Female'].map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value),
-                  );
-                }).toList(),
-                onChanged: (value) => setState(() => _gender = value!),
-              ),
-              SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                value: _activityLevel,
-                decoration: InputDecoration(
-                  labelText: 'Activity Level',
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  'Sedentary',
-                  'Light',
-                  'Moderate',
-                  'Active',
-                  'Very Active'
-                ].map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value),
-                  );
-                }).toList(),
-                onChanged: (value) => setState(() => _activityLevel = value!),
-              ),
-              SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                value: _weather,
-                decoration: InputDecoration(
-                  labelText: 'Weather',
-                  border: OutlineInputBorder(),
-                ),
-                items:
-                    ['Cold', 'Normal', 'Hot', 'Very Hot'].map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value),
-                  );
-                }).toList(),
-                onChanged: (value) => setState(() => _weather = value!),
-              ),
-              if (_gender == 'Female') ...[
-                SizedBox(height: 16),
-                CheckboxListTile(
-                  title: Text('Are you pregnant?'),
-                  value: _isPregnant,
-                  onChanged: (value) => setState(() => _isPregnant = value!),
-                ),
-                SizedBox(height: 16),
-                CheckboxListTile(
-                  title: Text('Are you breastfeeding?'),
-                  value: _isBreastfeeding,
-                  onChanged: (value) =>
-                      setState(() => _isBreastfeeding = value!),
-                ),
-              ],
-              SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    double calculatedGoal = _calculateWaterGoal();
-                    _saveData();
-                    widget.onGoalCalculated(calculatedGoal);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                          content: Text(
-                              'Calculated goal: ${calculatedGoal.toInt()} ml')),
-                    );
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  minimumSize: Size(double.infinity, 50),
-                ),
-                child: Text('Calculate Goal'),
-              ),
-              SizedBox(height: 20),
-              Card(
-                elevation: 5,
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Calculated Goal: ${_calculateWaterGoal().toInt()} ml',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue[800],
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        'This is an estimate based on your inputs. Adjust as needed.',
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                    ],
-                  ),
+              const SizedBox(height: 4),
+              Text(
+                'Personalized water goal calculator 🧮',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.blue[700],
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
-        ),
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.blue.withOpacity(0.15),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.water_drop,
+              color: Colors.blue[700],
+              size: 28,
+            ),
+          ),
+        ],
       ),
     );
   }
