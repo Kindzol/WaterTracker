@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class QuickAddButtons extends StatelessWidget {
   final Function(double) onAddWater;
@@ -22,7 +23,10 @@ class QuickAddButtons extends StatelessWidget {
               ),
               padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             ),
-            child: Text('+$amount ml'),
+            child: Text(
+              '+$amount ml',
+              style: GoogleFonts.poppins(),
+            ),
           );
         }).toList(),
       ),

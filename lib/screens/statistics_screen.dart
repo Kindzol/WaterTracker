@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../models/water_entry.dart';
 import 'package:intl/intl.dart';
 import 'dart:collection';
@@ -37,7 +38,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           children: [
             Text(
               'Your Water Intake Stats',
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.blue[800],
@@ -74,7 +75,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
             SizedBox(height: 30),
             Text(
               'Water Intake Chart',
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: Colors.blue[800],
@@ -172,7 +173,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
             SizedBox(height: 30),
             Text(
               'Drink Types Chart',
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: Colors.blue[800],
@@ -230,7 +231,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                     SizedBox(height: 10),
                     Text(
                       'The most consumed drink was: ${_getMostFrequentDrink()}',
-                      style: TextStyle(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: Colors.blue[700],

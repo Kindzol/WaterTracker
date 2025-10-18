@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class DaySummary extends StatelessWidget {
   final double currentWater;
@@ -33,7 +34,7 @@ class DaySummary extends StatelessWidget {
         children: [
           Text(
             'Daily Summary',
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.blue[800],
@@ -48,11 +49,11 @@ class DaySummary extends StatelessWidget {
                 children: [
                   Text(
                     'Drank:',
-                    style: TextStyle(color: Colors.blue[600]),
+                    style: GoogleFonts.poppins(color: Colors.blue[600]),
                   ),
                   Text(
                     '${currentWater.toInt()} ml',
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.blue[800],
@@ -65,11 +66,11 @@ class DaySummary extends StatelessWidget {
                 children: [
                   Text(
                     'Remaining:',
-                    style: TextStyle(color: Colors.blue[600]),
+                    style: GoogleFonts.poppins(color: Colors.blue[600]),
                   ),
                   Text(
                     '${(dailyGoal - currentWater).toInt()} ml',
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.blue[800],
@@ -90,7 +91,10 @@ class DaySummary extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: Text('Reset Daily Counter'),
+              child: Text(
+                'Reset Daily Counter',
+                style: GoogleFonts.poppins(),
+              ),
             ),
           ),
         ],

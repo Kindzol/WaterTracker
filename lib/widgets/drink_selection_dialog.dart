@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../models/water_entry.dart';
 
 class DrinkSelectionDialog extends StatefulWidget {
@@ -107,7 +108,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
           children: [
             Text(
               drinkType,
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
             ),
             Spacer(),
             Container(
@@ -214,7 +215,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
               Text(
                 containerName,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
@@ -223,7 +224,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
               Text(
                 '${containerData['amount'].toInt()} ml',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: GoogleFonts.poppins(
                   fontSize: 11,
                   color: Colors.grey[600],
                   fontWeight: FontWeight.bold,
@@ -244,7 +245,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     return AlertDialog(
       title: Text(
         'Select Drink',
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -254,7 +255,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
             // Drink type selection
             Text(
               'Choose Drink Type:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             SizedBox(height: 12),
             ...drinkData.entries.map<Widget>((entry) {
@@ -294,14 +295,14 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                     children: [
                       Text(
                         selectedDrinkType,
-                        style: TextStyle(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
                       Text(
                         'Hydration: ${(currentHydration * 100).toInt()}%',
-                        style: TextStyle(
+                        style: GoogleFonts.poppins(
                           color: Colors.grey[600],
                           fontSize: 12,
                         ),
@@ -317,7 +318,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
             // Container selection
             Text(
               'Select Container:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             SizedBox(height: 12),
             Wrap(

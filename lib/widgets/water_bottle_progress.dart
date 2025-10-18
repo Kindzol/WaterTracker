@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class WaterBottleProgress extends StatelessWidget {
   final double currentWater;
@@ -34,7 +35,7 @@ class WaterBottleProgress extends StatelessWidget {
         children: [
           Text(
             'Daily Goal: ${dailyGoal.toInt()} ml',
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.blue[800],
@@ -106,7 +107,7 @@ class WaterBottleProgress extends StatelessWidget {
                     children: [
                       Text(
                         '${currentWater.toInt()} ml',
-                        style: TextStyle(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.blue[800],
@@ -114,7 +115,7 @@ class WaterBottleProgress extends StatelessWidget {
                       ),
                       Text(
                         '${(progress * 100).toInt()}%',
-                        style: TextStyle(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           color: Colors.blue[600],
                         ),
@@ -139,11 +140,11 @@ class WaterBottleProgress extends StatelessWidget {
             children: [
               Text(
                 '0 ml',
-                style: TextStyle(color: Colors.blue[600]),
+                style: GoogleFonts.poppins(color: Colors.blue[600]),
               ),
               Text(
                 '${dailyGoal.toInt()} ml',
-                style: TextStyle(color: Colors.blue[600]),
+                style: GoogleFonts.poppins(color: Colors.blue[600]),
               ),
             ],
           ),
