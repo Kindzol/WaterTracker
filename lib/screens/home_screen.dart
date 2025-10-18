@@ -127,10 +127,10 @@ class _HomeScreenState extends State<HomeScreen>
 
               const SizedBox(height: 32),
 
-              // Quick add buttons
-              QuickAddButtons(onAddWater: widget.onAddWater),
+              // Quick add buttons section
+              _buildQuickAddSection(),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
               // Main add water button
               _buildMainAddButton(),
@@ -275,6 +275,94 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildQuickAddSection() {
+    return Column(
+      children: [
+        Text(
+          'Quick Add — Water Only',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.blue[800],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.blue.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+            border: Border.all(
+              color: Colors.blue.withOpacity(0.1),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildQuickAddButton(250, Icons.local_drink_outlined),
+              _buildQuickAddButton(500, Icons.water_drop_outlined),
+              _buildQuickAddButton(1000, Icons.local_cafe_outlined),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickAddButton(int amount, IconData icon) {
+    return Column(
+      children: [
+        Container(
+          width: 70,
+          height: 70,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.blue[100]!,
+                Colors.lightBlue[100]!,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.blue.withOpacity(0.2),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: IconButton(
+            onPressed: () => widget.onAddWater(amount.toDouble()),
+            icon: Icon(
+              icon,
+              size: 30,
+              color: Colors.blue[700],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '$amount ml',
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.blue[800],
+          ),
+        ),
+      ],
     );
   }
 
