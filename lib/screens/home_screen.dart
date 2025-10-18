@@ -186,23 +186,22 @@ class _HomeScreenState extends State<HomeScreen>
             height: 50,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Colors.blue[400]!, Colors.blue[700]!],
+                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.blue.withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
+                  color: Colors.blue.withOpacity(0.15),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
-            child: Icon(
-              Icons.water_drop,
-              color: Colors.white,
-              size: 28,
+            child: Image.asset(
+              'assets/images/logo2.png',
+              fit: BoxFit.contain,
             ),
           ),
         ],
