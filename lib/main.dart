@@ -76,6 +76,15 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
   _resetDaily() {
     setState(() {
       _currentWater = 0.0;
+      // Remove all entries for the current day
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay = startOfDay.add(Duration(days: 1));
+      _history.removeWhere((entry) =>
+          entry.dateTime.isAfter(startOfDay) &&
+          entry.dateTime.isBefore(endOfDay) &&
+          !entry.isReset);
+      // Add reset entry
       _history.add(
           WaterEntry(amount: 0.0, dateTime: DateTime.now(), isReset: true));
     });
