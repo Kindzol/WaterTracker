@@ -31,236 +31,532 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     List<FlSpot> chartData = _getChartData();
 
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Your Water Intake Stats',
-              style: GoogleFonts.poppins(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue[800],
-              ),
-            ),
-            SizedBox(height: 20),
-            Card(
-              elevation: 5,
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    ListTile(
-                      title: Text('Total Water Consumed'),
-                      subtitle: Text('${totalWater.toInt()} ml'),
-                      leading: Icon(Icons.local_drink, color: Colors.blue),
-                    ),
-                    Divider(),
-                    ListTile(
-                      title: Text('Days Tracked'),
-                      subtitle: Text('$daysTracked days'),
-                      leading: Icon(Icons.calendar_today, color: Colors.blue),
-                    ),
-                    Divider(),
-                    ListTile(
-                      title: Text('Average Daily Intake'),
-                      subtitle: Text('${averageDaily.toInt()} ml'),
-                      leading: Icon(Icons.bar_chart, color: Colors.blue),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 30),
-            Text(
-              'Water Intake Chart',
-              style: GoogleFonts.poppins(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue[800],
-              ),
-            ),
-            SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildPeriodButton('Week'),
-                SizedBox(width: 10),
-                _buildPeriodButton('Month'),
-              ],
-            ),
-            SizedBox(height: 20),
-            Card(
-              elevation: 5,
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: SizedBox(
-                  height: 300,
-                  child: LineChart(
-                    LineChartData(
-                      minX: 0,
-                      maxX: _selectedPeriod == 'Week' ? 6 : 11,
-                      gridData: FlGridData(
-                        show: true,
-                        getDrawingHorizontalLine: (value) {
-                          return FlLine(
-                            color: Colors.grey.withOpacity(0.3),
-                            strokeWidth: 1,
-                          );
-                        },
-                        getDrawingVerticalLine: (value) {
-                          // For week view, only show vertical lines at integer positions (0-6)
-                          if (_selectedPeriod == 'Week' && value == value.toDouble()) {
-                            return FlLine(
-                              color: Colors.grey.withOpacity(0.3),
-                              strokeWidth: 1,
-                            );
-                          }
-                          // For month view, use default behavior
-                          return FlLine(
-                            color: Colors.grey.withOpacity(0.1),
-                            strokeWidth: 1,
-                          );
-                        },
-                      ),
-                      titlesData: FlTitlesData(
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 30,
-                            getTitlesWidget: (value, meta) {
-                              return Text(
-                                _getBottomTitle(value.toInt()),
-                                style: TextStyle(fontSize: 12),
-                              );
-                            },
-                            // This is the key fix - specify exactly where to put titles for week view
-                            interval: _selectedPeriod == 'Week' ? 1 : null,
-                          ),
-                        ),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            getTitlesWidget: (value, meta) {
-                              return Text('${value.toInt()}ml');
-                            },
-                            reservedSize: 40,
-                          ),
-                        ),
-                        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      ),
-                      borderData: FlBorderData(show: true),
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: chartData,
-                          isCurved: false,
-                          color: Colors.blue,
-                          barWidth: 3,
-                          belowBarData: BarAreaData(
-                            show: true,
-                            color: Colors.blue.withOpacity(0.1),
-                          ),
-                          dotData: FlDotData(show: true),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 30),
-            Text(
-              'Drink Types Chart',
-              style: GoogleFonts.poppins(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue[800],
-              ),
-            ),
-            SizedBox(height: 20),
-            Card(
-              elevation: 5,
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: 300,
-                      child: BarChart(
-                        BarChartData(
-                          gridData: FlGridData(show: true),
-                          titlesData: FlTitlesData(
-                            bottomTitles: AxisTitles(
-                              sideTitles: SideTitles(
-                                showTitles: true,
-                                getTitlesWidget: (value, meta) {
-                                  var totals = _getDrinkTypeTotals();
-                                  var keys = totals.keys.toList();
-                                  if (value.toInt() < keys.length) {
-                                    return Text(
-                                      keys[value.toInt()],
-                                      style: TextStyle(fontSize: 10),
-                                    );
-                                  }
-                                  return Text('');
-                                },
-                                reservedSize: 40,
-                              ),
-                            ),
-                            leftTitles: AxisTitles(
-                              sideTitles: SideTitles(
-                                showTitles: true,
-                                getTitlesWidget: (value, meta) {
-                                  return Text('${value.toInt()}ml');
-                                },
-                                reservedSize: 40,
-                              ),
-                            ),
-                            topTitles: AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                            rightTitles: AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                          ),
-                          borderData: FlBorderData(show: true),
-                          barGroups: _getBarGroups(),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      'The most consumed drink was: ${_getMostFrequentDrink()}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.blue[700],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // App Header
+              _buildAppHeader(),
+              
+              const SizedBox(height: 24),
+
+              // Statistics Cards
+              _buildStatisticsCards(totalWater, daysTracked, averageDaily),
+
+              const SizedBox(height: 24),
+
+              // Chart Section
+              _buildChartSection(chartData),
+
+              const SizedBox(height: 24),
+
+              // Drink Types Section
+              _buildDrinkTypesSection(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildPeriodButton(String period) {
-    return ElevatedButton(
-      onPressed: () {
+  Widget _buildAppHeader() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Statistics 📊',
+                style: GoogleFonts.poppins(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue[900],
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Track your hydration progress',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.blue[700],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.blue.withOpacity(0.15),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.analytics_outlined,
+              color: Colors.blue[700],
+              size: 28,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatisticsCards(double totalWater, int daysTracked, double averageDaily) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Overview',
+          style: GoogleFonts.poppins(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.blue[800],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatCard(
+                'Total Water',
+                '${totalWater.toInt()} ml',
+                Icons.local_drink_outlined,
+                [Colors.blue[500]!, Colors.lightBlue[400]!],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildStatCard(
+                'Days Tracked',
+                '$daysTracked days',
+                Icons.calendar_today_outlined,
+                [Colors.green[500]!, Colors.lightGreen[400]!],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _buildStatCard(
+          'Average Daily',
+          '${averageDaily.toInt()} ml',
+          Icons.timeline_outlined,
+          [Colors.orange[500]!, Colors.orange[300]!],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard(String title, String value, IconData icon, List<Color> colors) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: colors[0].withOpacity(0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.white.withOpacity(0.9),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: GoogleFonts.poppins(
+              fontSize: 20,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChartSection(List<FlSpot> chartData) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.withOpacity(0.15),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        border: Border.all(
+          color: Colors.blue.withOpacity(0.1),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Water Intake Trend',
+                style: GoogleFonts.poppins(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue[900],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.blue.withOpacity(0.2),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    _buildPeriodChip('Week'),
+                    const SizedBox(width: 8),
+                    _buildPeriodChip('Month'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 250,
+            child: LineChart(
+              LineChartData(
+                minX: 0,
+                maxX: _selectedPeriod == 'Week' ? 6 : 11,
+                gridData: FlGridData(
+                  show: true,
+                  getDrawingHorizontalLine: (value) {
+                    return FlLine(
+                      color: Colors.blue.withOpacity(0.2),
+                      strokeWidth: 1,
+                    );
+                  },
+                  getDrawingVerticalLine: (value) {
+                    if (_selectedPeriod == 'Week' && value == value.toDouble()) {
+                      return FlLine(
+                        color: Colors.blue.withOpacity(0.2),
+                        strokeWidth: 1,
+                      );
+                    }
+                    return FlLine(
+                      color: Colors.blue.withOpacity(0.1),
+                      strokeWidth: 1,
+                    );
+                  },
+                ),
+                titlesData: FlTitlesData(
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 30,
+                      getTitlesWidget: (value, meta) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Text(
+                            _getBottomTitle(value.toInt()),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: Colors.blue[800],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        );
+                      },
+                      interval: _selectedPeriod == 'Week' ? 1 : null,
+                    ),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        return Text(
+                          '${value.toInt()}ml',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: Colors.blue[800],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        );
+                      },
+                      reservedSize: 40,
+                    ),
+                  ),
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                ),
+                borderData: FlBorderData(
+                  show: true,
+                  border: Border.all(
+                    color: Colors.blue.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: chartData,
+                    isCurved: false,
+                    color: Colors.blue,
+                    barWidth: 4,
+                    belowBarData: BarAreaData(
+                      show: true,
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.blue.withOpacity(0.3),
+                          Colors.blue.withOpacity(0.1),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                    dotData: FlDotData(
+                      show: true,
+                      getDotPainter: (spot, percent, barData, index) {
+                        return FlDotCirclePainter(
+                          radius: 4,
+                          color: Colors.white,
+                          strokeWidth: 2,
+                          strokeColor: Colors.blue,
+                        );
+                      },
+                    ),
+                    gradient: LinearGradient(
+                      colors: [Colors.blue[700]!, Colors.lightBlue[400]!],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPeriodChip(String period) {
+    bool isSelected = _selectedPeriod == period;
+    return GestureDetector(
+      onTap: () {
         setState(() {
           _selectedPeriod = period;
         });
       },
-      style: ElevatedButton.styleFrom(
-        backgroundColor:
-            _selectedPeriod == period ? Colors.blue : Colors.grey[300],
-        foregroundColor:
-            _selectedPeriod == period ? Colors.white : Colors.black,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: isSelected ? null : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          period,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: isSelected ? Colors.white : Colors.blue[700],
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
       ),
-      child: Text(period),
+    );
+  }
+
+  Widget _buildDrinkTypesSection() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.withOpacity(0.15),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        border: Border.all(
+          color: Colors.blue.withOpacity(0.1),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Drink Types Breakdown',
+            style: GoogleFonts.poppins(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.blue[900],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 250,
+            child: BarChart(
+              BarChartData(
+                gridData: FlGridData(
+                  show: true,
+                  getDrawingHorizontalLine: (value) {
+                    return FlLine(
+                      color: Colors.blue.withOpacity(0.2),
+                      strokeWidth: 1,
+                    );
+                  },
+                ),
+                titlesData: FlTitlesData(
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        var totals = _getDrinkTypeTotals();
+                        var keys = totals.keys.toList();
+                        if (value.toInt() < keys.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: Text(
+                              keys[value.toInt()],
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                color: Colors.blue[800],
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          );
+                        }
+                        return const Text('');
+                      },
+                      reservedSize: 40,
+                    ),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        return Text(
+                          '${value.toInt()}ml',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: Colors.blue[800],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        );
+                      },
+                      reservedSize: 40,
+                    ),
+                  ),
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                ),
+                borderData: FlBorderData(
+                  show: true,
+                  border: Border.all(
+                    color: Colors.blue.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                barGroups: _getBarGroups(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.emoji_events_outlined,
+                  color: Colors.orange[700],
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Most consumed: ${_getMostFrequentDrink()}',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blue[800],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -269,17 +565,13 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     DateTime now = DateTime.now();
 
     if (_selectedPeriod == 'Week') {
-      // Znajdź najbliższy poniedziałek (początek tygodnia)
       DateTime startOfWeek = _getStartOfWeek(now);
-
-      // Generuj dane dla 7 dni od poniedziałku do niedzieli
       for (int i = 0; i < 7; i++) {
         DateTime date = startOfWeek.add(Duration(days: i));
         double dailyTotal = _getDailyTotal(date);
         spots.add(FlSpot(i.toDouble(), dailyTotal));
       }
     } else {
-      // Month: current year from January to December
       for (int i = 0; i < 12; i++) {
         DateTime monthStart = DateTime(now.year, i + 1, 1);
         double monthlyTotal = _getMonthlyTotal(monthStart);
@@ -315,8 +607,6 @@ class _StatisticsScreenState extends State<StatisticsScreen>
   }
 
   DateTime _getStartOfWeek(DateTime date) {
-    // Oblicz ile dni trzeba cofnąć aby dotrzeć do poniedziałku
-    // DateTime.weekday: 1 = Monday, 7 = Sunday
     int daysFromMonday = date.weekday - 1;
     return DateTime(date.year, date.month, date.day).subtract(Duration(days: daysFromMonday));
   }
@@ -325,11 +615,10 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     if (_selectedPeriod == 'Week') {
       DateTime startOfWeek = _getStartOfWeek(DateTime.now());
       DateTime date = startOfWeek.add(Duration(days: index));
-      return DateFormat('E').format(date); // Mon, Tue, etc.
+      return DateFormat('E').format(date);
     } else {
-      // Month: show month names from Jan to Dec
       DateTime monthDate = DateTime(DateTime.now().year, index + 1, 1);
-      return DateFormat('MMM').format(monthDate); // Jan, Feb, etc.
+      return DateFormat('MMM').format(monthDate);
     }
   }
 
@@ -369,6 +658,15 @@ class _StatisticsScreenState extends State<StatisticsScreen>
               toY: value,
               color: _getDrinkColor(key),
               width: 20,
+              borderRadius: BorderRadius.circular(4),
+              gradient: LinearGradient(
+                colors: [
+                  _getDrinkColor(key),
+                  _getDrinkColor(key).withOpacity(0.7),
+                ],
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+              ),
             ),
           ],
         ),
@@ -391,7 +689,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
       case 'Juice':
         return Colors.green;
       case 'Milk':
-        return Colors.white;
+        return Colors.grey;
       default:
         return Colors.blue;
     }
