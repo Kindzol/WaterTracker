@@ -340,7 +340,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                           ),
                         );
                       },
-                      reservedSize: 40,
+                      reservedSize: 50,
                     ),
                   ),
                   topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -512,7 +512,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                           ),
                         );
                       },
-                      reservedSize: 40,
+                      reservedSize: 50,
                     ),
                   ),
                   topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
