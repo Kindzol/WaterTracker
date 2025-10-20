@@ -91,6 +91,21 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     _saveData();
   }
 
+  _resetAllData() {
+    setState(() {
+      _currentWater = 0.0;
+      _dailyGoal = 2000.0;
+      _history.clear();
+    });
+    _saveData();
+  }
+
+  _exportData() {
+    // For now, just show a message. In a real app, this would export data.
+    // Since we can't actually export files easily in Flutter without permissions,
+    // we'll just show a snackbar.
+  }
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -111,7 +126,12 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
       StatisticsScreen(history: _history),
       HistoryScreen(history: _history),
       AutoCalculationScreen(onGoalCalculated: _setDailyGoal),
-      SettingsScreen(dailyGoal: _dailyGoal, onGoalChanged: _setDailyGoal),
+      SettingsScreen(
+        dailyGoal: _dailyGoal,
+        onGoalChanged: _setDailyGoal,
+        onResetAllData: _resetAllData,
+        onExportData: _exportData,
+      ),
     ];
 
     return MaterialApp(

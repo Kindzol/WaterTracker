@@ -6,6 +6,7 @@ import '../widgets/water_bottle_progress.dart';
 import '../widgets/quick_add_buttons.dart';
 import '../widgets/day_summary.dart';
 import '../widgets/drink_selection_dialog.dart';
+import '../widgets/drink_type_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   final double currentWater;
@@ -124,6 +125,11 @@ class _HomeScreenState extends State<HomeScreen>
                 progress: progress,
                 animationController: _animationController,
               ),
+
+              const SizedBox(height: 32),
+
+              // Drink type breakdown bar
+              DrinkTypeBar(history: widget.history),
 
               const SizedBox(height: 32),
 
