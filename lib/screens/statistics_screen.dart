@@ -252,7 +252,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Water Intake Trend',
+                'Water Intake',
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

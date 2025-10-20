@@ -46,6 +46,19 @@ class _HomeScreenState extends State<HomeScreen>
     "Hydration is key for regulating body temperature. 🌡️",
     "Drinking enough water can help control calories and reduce overeating. 🥗",
     "Water supports joint health and reduces the risk of injury. 🏃‍♂️",
+    "Start your day with a glass of water to kickstart your metabolism. ☀️",
+    "Carry a reusable bottle to remind yourself to sip regularly. ♻️",
+    "Set hourly reminders to take small sips throughout the day. ⏰",
+    "Drinking water before meals can help with portion control. 🍽️",
+    "Drink water after exercise to replenish lost fluids. 🏋️‍♀️",
+    "Warm water can soothe digestion, especially after heavy meals. ☕",
+    "Cold water is refreshing and helps cool you down after activity. ❄️",
+    "Hydration supports kidney function and helps flush out toxins. 💧",
+    "Monitor urine color—pale yellow usually means good hydration. 🔍",
+    "Good hydration can improve mood and reduce feelings of fatigue. 😊",
+    "Pair drinking water with daily habits like brushing teeth to build routine. 🪥",
+    "Hydration helps maintain healthy hair and nails. 💁‍♀️",
+    "Set achievable daily water goals and celebrate small wins. 🎯",
   ];
 
   String _getDailyTip() {
