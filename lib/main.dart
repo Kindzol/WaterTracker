@@ -104,6 +104,14 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     _saveData();
   }
 
+  _removeEntry(WaterEntry entry) {
+    setState(() {
+      _currentWater -= entry.amount * entry.hydrationPercentage;
+      _history.remove(entry);
+    });
+    _saveData();
+  }
+
   _exportData() {
     // For now, just show a message. In a real app, this would export data.
     // Since we can't actually export files easily in Flutter without permissions,
@@ -133,6 +141,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
         onAddWater: _addWater,
         onAddDrinkEntry: _addDrinkEntry,
         onReset: _resetDaily,
+        onRemoveEntry: _removeEntry,
       ),
       StatisticsScreen(history: _history),
       HistoryScreen(history: _history),

@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
   final Function(double) onAddWater;
   final Function(WaterEntry) onAddDrinkEntry;
   final VoidCallback onReset;
+  final Function(WaterEntry) onRemoveEntry;
 
   const HomeScreen({
     Key? key,
@@ -24,6 +25,7 @@ class HomeScreen extends StatefulWidget {
     required this.onAddWater,
     required this.onAddDrinkEntry,
     required this.onReset,
+    required this.onRemoveEntry,
   }) : super(key: key);
 
   @override
@@ -129,7 +131,11 @@ class _HomeScreenState extends State<HomeScreen>
               const SizedBox(height: 32),
 
               // Drink type breakdown bar
-              DrinkTypeBar(history: widget.history),
+              DrinkTypeBar(
+                history: widget.history,
+                onRemoveEntry: widget.onRemoveEntry,
+                onAddEntry: widget.onAddDrinkEntry,
+              ),
 
               const SizedBox(height: 32),
 
