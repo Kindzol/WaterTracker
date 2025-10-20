@@ -4,6 +4,7 @@ import 'screens/statistics_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/auto_calculation_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'models/water_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,6 +23,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
   double _currentWater = 0.0;
   double _dailyGoal = 2000.0;
   List<WaterEntry> _history = [];
+  bool _isFirstTime = true;
 
   @override
   void initState() {
@@ -34,6 +36,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     setState(() {
       _currentWater = prefs.getDouble('currentWater') ?? 0.0;
       _dailyGoal = prefs.getDouble('dailyGoal') ?? 2000.0;
+      _isFirstTime = prefs.getBool('isFirstTime') ?? true;
 
       final historyJson = prefs.getStringList('waterHistory') ?? [];
       _history =
@@ -45,6 +48,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     final prefs = await SharedPreferences.getInstance();
     prefs.setDouble('currentWater', _currentWater);
     prefs.setDouble('dailyGoal', _dailyGoal);
+    prefs.setBool('isFirstTime', _isFirstTime);
 
     final historyJson = _history.map((entry) => entry.toJson()).toList();
     prefs.setStringList('waterHistory', historyJson);
@@ -112,6 +116,13 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     });
   }
 
+  void _onGetStarted() {
+    setState(() {
+      _isFirstTime = false;
+    });
+    _saveData();
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Widget> _screens = [
@@ -141,10 +152,16 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
         visualDensity: VisualDensity.adaptivePlatformDensity,
         useMaterial3: true,
       ),
-      home: Scaffold(
+      home: _isFirstTime ? WelcomeScreen(onGetStarted: _onGetStarted) : Scaffold(
         body: _screens[_selectedIndex],
         bottomNavigationBar: _buildCustomNavigationBar(),
       ),
+      routes: {
+        '/home': (context) => Scaffold(
+          body: _screens[_selectedIndex],
+          bottomNavigationBar: _buildCustomNavigationBar(),
+        ),
+      },
     );
   }
 
