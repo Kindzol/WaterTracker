@@ -97,21 +97,22 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _showAddWaterDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return DrinkSelectionDialog(
-          onDrinkSelected: (entry) {
-            widget.onAddDrinkEntry(entry);
-            setState(() {
-              _animationController.reset();
-              _animationController.forward();
-            });
-          },
-        );
-      },
-    );
-  }
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return DrinkSelectionDialog(
+        onDrinkSelected: (entry) {
+          widget.onAddDrinkEntry(entry);
+          setState(() {
+            _animationController.reset();
+            _animationController.forward();
+          });
+        },
+        isDarkMode: widget.isDarkMode, // Dodaj ten parametr
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen>
                       history: widget.history,
                       onRemoveEntry: widget.onRemoveEntry,
                       onAddEntry: widget.onAddDrinkEntry,
+                      isDarkMode: widget.isDarkMode, // Dodaj ten parametr
                     ),
 
                     const SizedBox(height: 32),

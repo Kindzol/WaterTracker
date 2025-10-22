@@ -4,8 +4,9 @@ import '../models/water_entry.dart';
 
 class DrinkSelectionDialog extends StatefulWidget {
   final Function(WaterEntry) onDrinkSelected;
+  final bool isDarkMode;
 
-  const DrinkSelectionDialog({Key? key, required this.onDrinkSelected})
+  const DrinkSelectionDialog({Key? key, required this.onDrinkSelected, required this.isDarkMode})
       : super(key: key);
 
   @override
@@ -16,10 +17,52 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
   String selectedDrinkType = 'Water';
   String selectedContainer = 'Glass';
 
+  Color _getBackgroundColor() {
+    return widget.isDarkMode ? Color(0xFF121212) : Colors.white;
+  }
+
+  Color _getCardColor() {
+    return widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white;
+  }
+
+  Color _getPrimaryColor() {
+    return widget.isDarkMode ? Colors.blue[300]! : Colors.blue[900]!;
+  }
+
+  Color _getSecondaryColor() {
+    return widget.isDarkMode ? Colors.grey[300]! : Colors.blue[800]!;
+  }
+
+  Color _getAccentColor() {
+    return widget.isDarkMode ? Colors.blue[400]! : Colors.blue[700]!;
+  }
+
+  Color _getContainerColor() {
+    return widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[50]!;
+  }
+
+  Color _getDrinkColor(String drinkType) {
+    switch (drinkType) {
+      case 'Water':
+        return widget.isDarkMode ? Colors.blue[300]! : Colors.blue;
+      case 'Coffee':
+        return widget.isDarkMode ? Colors.brown[300]! : Colors.brown;
+      case 'Tea':
+        return widget.isDarkMode ? Colors.orange[300]! : Color(0xFF8B4513);
+      case 'Soda':
+        return widget.isDarkMode ? Colors.red[300]! : Colors.red;
+      case 'Juice':
+        return widget.isDarkMode ? Colors.orange[300]! : Colors.orange;
+      case 'Milk':
+        return widget.isDarkMode ? Colors.grey[300]! : Colors.grey;
+      default:
+        return widget.isDarkMode ? Colors.blue[300]! : Colors.blue;
+    }
+  }
+
   final Map<String, Map<String, dynamic>> drinkData = {
     'Water': {
       'hydration': 1.0,
-      'color': Colors.blue,
       'icon': Icons.water_drop,
       'containers': {
         'Small cup': {'icon': Icons.local_cafe, 'amount': 150.0},
@@ -33,7 +76,6 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     },
     'Coffee': {
       'hydration': 0.8,
-      'color': Colors.brown,
       'icon': Icons.coffee,
       'containers': {
         'Espresso': {'icon': Icons.local_cafe, 'amount': 30.0},
@@ -45,7 +87,6 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     },
     'Tea': {
       'hydration': 0.9,
-      'color': Color(0xFF8B4513),
       'icon': Icons.emoji_food_beverage,
       'containers': {
         'Small cup': {'icon': Icons.local_cafe, 'amount': 150.0},
@@ -57,7 +98,6 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     },
     'Soda': {
       'hydration': 0.9,
-      'color': Colors.red,
       'icon': Icons.local_bar,
       'containers': {
         'Can': {'icon': Icons.local_drink, 'amount': 330.0},
@@ -68,7 +108,6 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     },
     'Juice': {
       'hydration': 0.9,
-      'color': Colors.orange,
       'icon': Icons.local_drink,
       'containers': {
         'Glass': {'icon': Icons.local_drink, 'amount': 200.0},
@@ -79,7 +118,6 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     },
     'Milk': {
       'hydration': 1.0,
-      'color': Colors.grey,
       'icon': Icons.local_cafe,
       'containers': {
         'Glass': {'icon': Icons.local_drink, 'amount': 250.0},
@@ -95,7 +133,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    Color currentDrinkColor = drinkData[selectedDrinkType]!['color'];
+    Color currentDrinkColor = _getDrinkColor(selectedDrinkType);
     double currentHydration = drinkData[selectedDrinkType]!['hydration'];
     IconData currentDrinkIcon = drinkData[selectedDrinkType]!['icon'];
 
@@ -107,14 +145,14 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
         double verticalPadding = isDesktop ? 32 : 24;
 
         return Dialog(
-          backgroundColor: Colors.white,
+          backgroundColor: _getBackgroundColor(),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           insetPadding: EdgeInsets.symmetric(horizontal: isDesktop ? 40 : 20, vertical: isDesktop ? 40 : 24),
           child: Container(
             width: dialogWidth,
             padding: EdgeInsets.all(horizontalPadding),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: _getBackgroundColor(),
               borderRadius: BorderRadius.circular(24),
             ),
             child: SingleChildScrollView(
@@ -129,11 +167,17 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                         width: isDesktop ? 56 : 48,
                         height: isDesktop ? 56 : 48,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.blue[400]!, Colors.blue[700]!],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          gradient: widget.isDarkMode
+                              ? LinearGradient(
+                                  colors: [Colors.blue[600]!, Colors.blue[400]!],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                )
+                              : LinearGradient(
+                                  colors: [Colors.blue[400]!, Colors.blue[700]!],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -152,14 +196,14 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                               style: GoogleFonts.poppins(
                                 fontSize: isDesktop ? 28 : 24,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.blue[900],
+                                color: _getPrimaryColor(),
                               ),
                             ),
                             Text(
                               'Select your drink type and amount',
                               style: GoogleFonts.poppins(
                                 fontSize: isDesktop ? 16 : 14,
-                                color: Colors.blue[700],
+                                color: _getSecondaryColor(),
                               ),
                             ),
                           ],
@@ -176,23 +220,22 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                     style: GoogleFonts.poppins(
                       fontSize: isDesktop ? 20 : 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue[800],
+                      color: _getPrimaryColor(),
                     ),
                   ),
                   const SizedBox(height: 12),
 
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      // Calculate width for items in row
                       final availableWidth = constraints.maxWidth;
-                      final itemWidth = (availableWidth - (isDesktop ? 32 : 24)) / (isDesktop ? 4 : 3); // spacing
+                      final itemWidth = (availableWidth - (isDesktop ? 32 : 24)) / (isDesktop ? 4 : 3);
 
                       return Wrap(
                         spacing: isDesktop ? 16 : 12,
                         runSpacing: isDesktop ? 16 : 12,
                         children: drinkData.entries.map((entry) {
                           String drinkType = entry.key;
-                          Color color = entry.value['color'];
+                          Color color = _getDrinkColor(drinkType);
                           double hydration = entry.value['hydration'];
                           IconData icon = entry.value['icon'];
                           bool isSelected = selectedDrinkType == drinkType;
@@ -216,10 +259,9 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                           end: Alignment.bottomRight,
                                         )
                                       : LinearGradient(
-                                          colors: [
-                                            Colors.grey[50]!,
-                                            Colors.grey[100]!
-                                          ],
+                                          colors: widget.isDarkMode
+                                              ? [Color(0xFF2D2D2D), Color(0xFF3D3D3D)]
+                                              : [Colors.grey[50]!, Colors.grey[100]!],
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                         ),
@@ -227,12 +269,12 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                   border: Border.all(
                                     color: isSelected
                                         ? color.withOpacity(0.5)
-                                        : Colors.grey.withOpacity(0.3),
+                                        : Colors.grey.withOpacity(widget.isDarkMode ? 0.2 : 0.3),
                                     width: 2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
+                                      color: Colors.black.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -252,7 +294,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                       style: GoogleFonts.poppins(
                                         fontSize: isDesktop ? 14 : 12,
                                         fontWeight: FontWeight.w600,
-                                        color: isSelected ? Colors.white : Colors.blue[800],
+                                        color: isSelected ? Colors.white : _getPrimaryColor(),
                                       ),
                                     ),
                                     Text(
@@ -261,7 +303,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                         fontSize: isDesktop ? 12 : 10,
                                         color: isSelected
                                             ? Colors.white.withOpacity(0.8)
-                                            : Colors.blue[600],
+                                            : _getSecondaryColor(),
                                       ),
                                     ),
                                   ],
@@ -282,16 +324,15 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                     style: GoogleFonts.poppins(
                       fontSize: isDesktop ? 20 : 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue[800],
+                      color: _getPrimaryColor(),
                     ),
                   ),
                   const SizedBox(height: 12),
 
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      // Calculate width for items in row
                       final availableWidth = constraints.maxWidth;
-                      final itemWidth = (availableWidth - (isDesktop ? 32 : 24)) / (isDesktop ? 4 : 3); // spacing
+                      final itemWidth = (availableWidth - (isDesktop ? 32 : 24)) / (isDesktop ? 4 : 3);
 
                       return Wrap(
                         spacing: isDesktop ? 16 : 12,
@@ -315,18 +356,18 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? currentDrinkColor.withOpacity(0.15)
-                                      : Colors.white,
+                                      ? currentDrinkColor.withOpacity(widget.isDarkMode ? 0.2 : 0.15)
+                                      : _getCardColor(),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: isSelected
                                         ? currentDrinkColor
-                                        : Colors.grey.withOpacity(0.3),
+                                        : Colors.grey.withOpacity(widget.isDarkMode ? 0.2 : 0.3),
                                     width: isSelected ? 2 : 1,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.05),
+                                      color: Colors.black.withOpacity(widget.isDarkMode ? 0.1 : 0.05),
                                       blurRadius: 4,
                                       offset: const Offset(0, 2),
                                     ),
@@ -339,10 +380,10 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                       width: isDesktop ? 48 : 40,
                                       height: isDesktop ? 48 : 40,
                                       decoration: BoxDecoration(
-                                        color: currentDrinkColor.withOpacity(0.1),
+                                        color: currentDrinkColor.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
-                                          color: currentDrinkColor.withOpacity(0.3),
+                                          color: currentDrinkColor.withOpacity(widget.isDarkMode ? 0.4 : 0.3),
                                         ),
                                       ),
                                       child: Icon(
@@ -360,7 +401,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                         fontWeight: isSelected
                                             ? FontWeight.bold
                                             : FontWeight.normal,
-                                        color: Colors.blue[800],
+                                        color: _getPrimaryColor(),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -369,7 +410,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                                       textAlign: TextAlign.center,
                                       style: GoogleFonts.poppins(
                                         fontSize: isDesktop ? 12 : 10,
-                                        color: Colors.blue[600],
+                                        color: _getSecondaryColor(),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -388,9 +429,9 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.blue[50],
+                        color: _getContainerColor(),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.blue.withOpacity(0.2)),
+                        border: Border.all(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.2)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +441,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                             style: GoogleFonts.poppins(
                               fontSize: isDesktop ? 18 : 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue[800],
+                              color: _getPrimaryColor(),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -408,19 +449,29 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                             controller: customController,
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
-                                labelText: 'Enter amount in ml',
-                                labelStyle: GoogleFonts.poppins(
+                              labelText: 'Enter amount in ml',
+                              labelStyle: GoogleFonts.poppins(
                                 fontSize: isDesktop ? 16 : 14,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.blueGrey,
-                                ),
+                                color: _getSecondaryColor(),
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: currentDrinkColor),
                               ),
                               prefixIcon: Icon(Icons.edit, color: currentDrinkColor),
                               filled: true,
-                              fillColor: Colors.white,
+                              fillColor: widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.white,
                             ),
+                            style: GoogleFonts.poppins(color: _getPrimaryColor()),
                             onChanged: (value) {
                               customAmount = double.tryParse(value) ?? 0.0;
                             },
@@ -440,7 +491,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                           height: isDesktop ? 60 : 50,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                            border: Border.all(color: Colors.grey.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
                           ),
                           child: TextButton(
                             onPressed: () => Navigator.of(context).pop(),
@@ -454,7 +505,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                               style: GoogleFonts.poppins(
                                 fontSize: isDesktop ? 18 : 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.grey[600],
+                                color: _getSecondaryColor(),
                               ),
                             ),
                           ),
@@ -473,7 +524,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: currentDrinkColor.withOpacity(0.3),
+                                color: currentDrinkColor.withOpacity(widget.isDarkMode ? 0.4 : 0.3),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),

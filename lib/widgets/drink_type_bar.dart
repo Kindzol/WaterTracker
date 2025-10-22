@@ -6,18 +6,48 @@ class DrinkTypeBar extends StatelessWidget {
   final List<WaterEntry> history;
   final Function(WaterEntry)? onRemoveEntry;
   final Function(WaterEntry)? onAddEntry;
+  final bool isDarkMode;
 
-  const DrinkTypeBar({Key? key, required this.history, this.onRemoveEntry, this.onAddEntry}) : super(key: key);
+  const DrinkTypeBar({Key? key, required this.history, this.onRemoveEntry, this.onAddEntry, required this.isDarkMode}) : super(key: key);
 
-  // Color mapping for drink types (matching drink_selection_dialog.dart)
-  final Map<String, Color> drinkColors = const {
-    'Water': Colors.blue,
-    'Coffee': Colors.brown,
-    'Tea': Color(0xFF8B4513),
-    'Soda': Colors.red,
-    'Juice': Colors.orange,
-    'Milk': Colors.grey,
-  };
+  Color _getBackgroundColor() {
+    return isDarkMode ? Color(0xFF121212) : Colors.white;
+  }
+
+  Color _getCardColor() {
+    return isDarkMode ? Color(0xFF1E1E1E) : Colors.white;
+  }
+
+  Color _getPrimaryColor() {
+    return isDarkMode ? Colors.blue[300]! : Colors.blue[900]!;
+  }
+
+  Color _getSecondaryColor() {
+    return isDarkMode ? Colors.grey[300]! : Colors.blue[800]!;
+  }
+
+  Color _getAccentColor() {
+    return isDarkMode ? Colors.blue[400]! : Colors.blue[700]!;
+  }
+
+  Color _getDrinkColor(String drinkType) {
+    switch (drinkType) {
+      case 'Water':
+        return isDarkMode ? Colors.blue[300]! : Colors.blue;
+      case 'Coffee':
+        return isDarkMode ? Colors.brown[300]! : Colors.brown;
+      case 'Tea':
+        return isDarkMode ? Colors.orange[300]! : Color(0xFF8B4513);
+      case 'Soda':
+        return isDarkMode ? Colors.red[300]! : Colors.red;
+      case 'Juice':
+        return isDarkMode ? Colors.orange[300]! : Colors.orange;
+      case 'Milk':
+        return isDarkMode ? Colors.grey[300]! : Colors.grey;
+      default:
+        return isDarkMode ? Colors.blue[300]! : Colors.blue;
+    }
+  }
 
   void _showEditDialog(BuildContext context, String drinkType, double totalAmount) {
     TextEditingController controller = TextEditingController(text: totalAmount.toInt().toString());
@@ -26,11 +56,12 @@ class DrinkTypeBar extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          backgroundColor: isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
           title: Text(
             'Edit $drinkType Amount',
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
+              color: _getPrimaryColor(),
             ),
           ),
           content: Column(
@@ -39,7 +70,7 @@ class DrinkTypeBar extends StatelessWidget {
               Text(
                 'Current total: ${totalAmount.toInt()} ml',
                 style: GoogleFonts.poppins(
-                  color: Colors.blue[800],
+                  color: _getSecondaryColor(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -48,15 +79,23 @@ class DrinkTypeBar extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: 'New total amount (ml)',
+                  labelStyle: GoogleFonts.poppins(color: _getSecondaryColor()),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.blue.withOpacity(isDarkMode ? 0.2 : 0.3)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.blue.withOpacity(isDarkMode ? 0.2 : 0.3)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.blue[700]!),
+                    borderSide: BorderSide(color: _getAccentColor()),
                   ),
+                  filled: true,
+                  fillColor: isDarkMode ? Color(0xFF2D2D2D) : Colors.white,
                 ),
-                style: GoogleFonts.poppins(),
+                style: GoogleFonts.poppins(color: _getPrimaryColor()),
               ),
             ],
           ),
@@ -66,7 +105,7 @@ class DrinkTypeBar extends StatelessWidget {
               child: Text(
                 'Cancel',
                 style: GoogleFonts.poppins(
-                  color: Colors.blue[700],
+                  color: _getSecondaryColor(),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -75,19 +114,16 @@ class DrinkTypeBar extends StatelessWidget {
               onPressed: () {
                 double? newAmount = double.tryParse(controller.text);
                 if (newAmount != null && newAmount >= 0) {
-                  // Calculate difference
                   double difference = newAmount - totalAmount;
 
                   if (difference != 0) {
-                    // Create a new entry with the difference
                     WaterEntry adjustmentEntry = WaterEntry(
                       amount: difference,
                       dateTime: DateTime.now(),
                       drinkType: drinkType,
-                      hydrationPercentage: 1.0, // Default for adjustment
+                      hydrationPercentage: 1.0,
                     );
 
-                    // Add the adjustment entry using the callback
                     if (onAddEntry != null) {
                       onAddEntry!(adjustmentEntry);
                     }
@@ -95,14 +131,13 @@ class DrinkTypeBar extends StatelessWidget {
 
                   Navigator.of(context).pop();
 
-                  // Show a snackbar indicating the change
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
                         '$drinkType amount updated to ${newAmount.toInt()} ml',
                         style: GoogleFonts.poppins(),
                       ),
-                      backgroundColor: Colors.blue[700],
+                      backgroundColor: _getAccentColor(),
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -128,7 +163,7 @@ class DrinkTypeBar extends StatelessWidget {
               child: Text(
                 'Update',
                 style: GoogleFonts.poppins(
-                  color: Colors.blue[700],
+                  color: _getAccentColor(),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -144,17 +179,18 @@ class DrinkTypeBar extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          backgroundColor: isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
           title: Text(
             'Remove $drinkType?',
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
+              color: _getPrimaryColor(),
             ),
           ),
           content: Text(
             'This will remove all $drinkType entries (${totalAmount.toInt()} ml total). This action cannot be undone.',
             style: GoogleFonts.poppins(
-              color: Colors.blue[800],
+              color: _getSecondaryColor(),
             ),
           ),
           actions: [
@@ -163,14 +199,13 @@ class DrinkTypeBar extends StatelessWidget {
               child: Text(
                 'Cancel',
                 style: GoogleFonts.poppins(
-                  color: Colors.blue[700],
+                  color: _getSecondaryColor(),
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
             TextButton(
               onPressed: () {
-                // Find and remove all entries of this drink type
                 List<WaterEntry> entriesToRemove = history.where((entry) =>
                   entry.drinkType == drinkType && !entry.isReset).toList();
                 for (var entry in entriesToRemove) {
@@ -194,7 +229,6 @@ class DrinkTypeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Calculate totals per drink type
     Map<String, double> drinkTotals = {};
     double totalMl = 0.0;
 
@@ -206,10 +240,9 @@ class DrinkTypeBar extends StatelessWidget {
     }
 
     if (totalMl == 0.0) {
-      return Container(); // No data to show
+      return Container();
     }
 
-    // Sort drink types by total amount descending
     var sortedDrinks = drinkTotals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
@@ -217,17 +250,17 @@ class DrinkTypeBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _getCardColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.1),
+            color: Colors.blue.withOpacity(isDarkMode ? 0.1 : 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(isDarkMode ? 0.1 : 0.1),
         ),
       ),
       child: Column(
@@ -238,16 +271,15 @@ class DrinkTypeBar extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.blue[800],
+              color: _getPrimaryColor(),
             ),
           ),
           const SizedBox(height: 16),
-          // Stacked bar
           Container(
             height: 20,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.withOpacity(0.3)),
+              border: Border.all(color: Colors.grey.withOpacity(isDarkMode ? 0.2 : 0.3)),
             ),
             child: Row(
               children: sortedDrinks.map((entry) {
@@ -256,7 +288,7 @@ class DrinkTypeBar extends StatelessWidget {
                   flex: (percentage * 100).toInt(),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: drinkColors[entry.key] ?? Colors.grey,
+                      color: _getDrinkColor(entry.key),
                       borderRadius: percentage == 1.0
                           ? BorderRadius.circular(10)
                           : BorderRadius.only(
@@ -272,7 +304,6 @@ class DrinkTypeBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // Legend
           Wrap(
             spacing: 12,
             runSpacing: 8,
@@ -284,7 +315,7 @@ class DrinkTypeBar extends StatelessWidget {
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: drinkColors[entry.key] ?? Colors.grey,
+                      color: _getDrinkColor(entry.key),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -293,7 +324,7 @@ class DrinkTypeBar extends StatelessWidget {
                     '${entry.key}: ${entry.value.toInt()} ml',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
-                      color: Colors.blue[800],
+                      color: _getPrimaryColor(),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -310,13 +341,13 @@ class DrinkTypeBar extends StatelessWidget {
                           width: 16,
                           height: 16,
                           decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.1),
+                            color: Colors.blue.withOpacity(isDarkMode ? 0.2 : 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.edit,
                             size: 10,
-                            color: Colors.blue[700],
+                            color: _getAccentColor(),
                           ),
                         ),
                       ),
@@ -331,7 +362,7 @@ class DrinkTypeBar extends StatelessWidget {
                           width: 16,
                           height: 16,
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
+                            color: Colors.red.withOpacity(isDarkMode ? 0.2 : 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -353,7 +384,7 @@ class DrinkTypeBar extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
+              color: _getPrimaryColor(),
             ),
           ),
         ],
