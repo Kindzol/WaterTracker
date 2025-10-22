@@ -7,6 +7,8 @@ class SettingsScreen extends StatefulWidget {
   final Function(double) onGoalChanged;
   final VoidCallback onResetAllData;
   final VoidCallback onExportData;
+  final bool isDarkMode;
+  final Function(bool) onDarkModeChanged;
 
   const SettingsScreen({
     Key? key,
@@ -14,6 +16,8 @@ class SettingsScreen extends StatefulWidget {
     required this.onGoalChanged,
     required this.onResetAllData,
     required this.onExportData,
+    required this.isDarkMode,
+    required this.onDarkModeChanged,
   }) : super(key: key);
 
   @override
@@ -30,7 +34,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _goal = widget.dailyGoal;
     _notificationsEnabled = true;
-    _darkModeEnabled = false;
+    _darkModeEnabled = widget.isDarkMode;
+  }
+
+  @override
+  void didUpdateWidget(SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isDarkMode != _darkModeEnabled) {
+      setState(() {
+        _darkModeEnabled = widget.isDarkMode;
+      });
+    }
   }
 
   _updateGoal(double newGoal) {
@@ -45,8 +59,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          backgroundColor: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
+          surfaceTintColor: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -54,13 +68,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             'Reset All Data?',
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
+              color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[900],
             ),
           ),
           content: Text(
             'This will delete all your water intake history and reset your progress. This action cannot be undone.',
             style: GoogleFonts.poppins(
-              color: Colors.blue[800],
+              color: widget.isDarkMode ? Colors.grey[300] : Colors.blue[800],
             ),
           ),
           actions: [
@@ -69,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text(
                 'Cancel',
                 style: GoogleFonts.poppins(
-                  color: Colors.blue[700],
+                  color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[700],
                 ),
               ),
             ),
@@ -79,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    backgroundColor: Colors.blue[500],
+                    backgroundColor: Colors.red[500],
                     content: Text(
                       'All data has been reset',
                       style: GoogleFonts.poppins(),
@@ -126,10 +140,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Color _getBackgroundColor() {
+    return widget.isDarkMode ? Color(0xFF121212) : Colors.white;
+  }
+
+  Color _getCardColor() {
+    return widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white;
+  }
+
+  Color _getPrimaryColor() {
+    return widget.isDarkMode ? Colors.blue[300]! : Colors.blue[900]!;
+  }
+
+  Color _getSecondaryColor() {
+    return widget.isDarkMode ? Colors.grey[300]! : Colors.blue[800]!;
+  }
+
+  Color _getAccentColor() {
+    return widget.isDarkMode ? Colors.blue[400]! : Colors.blue[700]!;
+  }
+
+  Color _getContainerColor() {
+    return widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[50]!;
+  }
+
+  Color _getIconBackgroundColor() {
+    return widget.isDarkMode ? Colors.blue[800]!.withOpacity(0.3) : Colors.blue[100]!;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _getBackgroundColor(),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -179,7 +221,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                   letterSpacing: -0.5,
                 ),
               ),
@@ -188,7 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'Customize your experience',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: Colors.blue[700],
+                  color: _getSecondaryColor(),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -198,15 +240,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: widget.isDarkMode
+                  ? LinearGradient(
+                      colors: [Colors.blue[800]!, Colors.blue[600]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : LinearGradient(
+                      colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.blue.withOpacity(0.15),
+                  color: Colors.blue.withOpacity(widget.isDarkMode ? 0.3 : 0.15),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -214,7 +262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             child: Icon(
               Icons.settings_outlined,
-              color: Colors.blue[700],
+              color: widget.isDarkMode ? Colors.blue[200] : Colors.blue[700],
               size: 28,
             ),
           ),
@@ -227,21 +275,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -254,12 +298,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.blue[100],
+                  color: _getIconBackgroundColor(),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.flag_outlined,
-                  color: Colors.blue[700],
+                  color: _getAccentColor(),
                   size: 20,
                 ),
               ),
@@ -269,7 +313,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                 ),
               ),
             ],
@@ -278,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Text(
             'Set your daily water intake target',
             style: GoogleFonts.poppins(
-              color: Colors.blue[700],
+              color: _getSecondaryColor(),
             ),
           ),
           const SizedBox(height: 16),
@@ -289,19 +333,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   initialValue: _goal.toInt().toString(),
                   decoration: InputDecoration(
                     labelText: 'Daily Goal (ml)',
+                    labelStyle: GoogleFonts.poppins(
+                      color: _getSecondaryColor(),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+                      borderSide: BorderSide(
+                        color: Colors.blue.withOpacity(widget.isDarkMode ? 0.3 : 0.3),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.blue[700]!),
+                      borderSide: BorderSide(color: _getAccentColor()),
                     ),
                     suffixText: 'ml',
+                    suffixStyle: GoogleFonts.poppins(
+                      color: _getSecondaryColor(),
+                    ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.white,
                   ),
-                  style: GoogleFonts.poppins(),
+                  style: GoogleFonts.poppins(
+                    color: _getPrimaryColor(),
+                  ),
                   keyboardType: TextInputType.number,
                   onChanged: (value) {
                     double? newGoal = double.tryParse(value);
@@ -320,7 +374,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 height: 50,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                    colors: widget.isDarkMode
+                        ? [Colors.blue[600]!, Colors.blue[400]!]
+                        : [Colors.blue[500]!, Colors.lightBlue[700]!],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -341,7 +397,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             'Recommended: 2000-3000 ml per day',
             style: GoogleFonts.poppins(
               fontSize: 12,
-              color: Colors.blue[600],
+              color: _getSecondaryColor(),
             ),
           ),
         ],
@@ -353,21 +409,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -380,12 +432,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.blue[100],
+                  color: _getIconBackgroundColor(),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.tune_outlined,
-                  color: Colors.blue[700],
+                  color: _getAccentColor(),
                   size: 20,
                 ),
               ),
@@ -395,7 +447,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                 ),
               ),
             ],
@@ -422,7 +474,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               setState(() {
                 _darkModeEnabled = value;
               });
-              // Note: Dark mode implementation would go here
+              widget.onDarkModeChanged(value);
             },
           ),
         ],
@@ -434,10 +486,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _getCardColor(),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
         ),
       ),
       child: Row(
@@ -446,12 +498,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.blue[50],
+              color: _getIconBackgroundColor(),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               icon,
-              color: Colors.blue[700],
+              color: _getAccentColor(),
               size: 20,
             ),
           ),
@@ -465,14 +517,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Colors.blue[900],
+                    color: _getPrimaryColor(),
                   ),
                 ),
                 Text(
                   subtitle,
                   style: GoogleFonts.poppins(
                     fontSize: 12,
-                    color: Colors.blue[600],
+                    color: _getSecondaryColor(),
                   ),
                 ),
               ],
@@ -481,7 +533,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: Colors.blue[700],
+            activeColor: _getAccentColor(),
           ),
         ],
       ),
@@ -492,21 +544,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -519,12 +567,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.blue[100],
+                  color: _getIconBackgroundColor(),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.storage_outlined,
-                  color: Colors.blue[700],
+                  color: _getAccentColor(),
                   size: 20,
                 ),
               ),
@@ -534,7 +582,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                 ),
               ),
             ],
@@ -563,10 +611,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildActionButton(String title, String subtitle, IconData icon, Color color, VoidCallback onTap) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _getCardColor(),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
         ),
       ),
       child: Material(
@@ -582,7 +630,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
+                    color: color.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -601,14 +649,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.blue[900],
+                          color: _getPrimaryColor(),
                         ),
                       ),
                       Text(
                         subtitle,
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: Colors.blue[600],
+                          color: _getSecondaryColor(),
                         ),
                       ),
                     ],
@@ -616,7 +664,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.blue[400],
+                  color: _getSecondaryColor(),
                 ),
               ],
             ),
@@ -630,21 +678,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -657,12 +701,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.blue[100],
+                  color: _getIconBackgroundColor(),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.info_outlined,
-                  color: Colors.blue[700],
+                  color: _getAccentColor(),
                   size: 20,
                 ),
               ),
@@ -672,7 +716,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                 ),
               ),
             ],
@@ -692,10 +736,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _getCardColor(),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
         ),
       ),
       child: Row(
@@ -704,12 +748,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.blue[50],
+              color: _getIconBackgroundColor(),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               icon,
-              color: Colors.blue[700],
+              color: _getAccentColor(),
               size: 20,
             ),
           ),
@@ -722,7 +766,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title,
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: Colors.blue[700],
+                    color: _getSecondaryColor(),
                   ),
                 ),
                 Text(
@@ -730,7 +774,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Colors.blue[900],
+                    color: _getPrimaryColor(),
                   ),
                 ),
               ],

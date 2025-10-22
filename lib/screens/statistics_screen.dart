@@ -7,8 +7,9 @@ import 'dart:collection';
 
 class StatisticsScreen extends StatefulWidget {
   final List<WaterEntry> history;
+  final bool isDarkMode;
 
-  const StatisticsScreen({Key? key, required this.history}) : super(key: key);
+  const StatisticsScreen({Key? key, required this.history, required this.isDarkMode}) : super(key: key);
 
   @override
   _StatisticsScreenState createState() => _StatisticsScreenState();
@@ -17,6 +18,34 @@ class StatisticsScreen extends StatefulWidget {
 class _StatisticsScreenState extends State<StatisticsScreen>
     with TickerProviderStateMixin {
   String _selectedPeriod = 'Week';
+
+  Color _getBackgroundColor() {
+    return widget.isDarkMode ? Color(0xFF121212) : Colors.white;
+  }
+
+  Color _getCardColor() {
+    return widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white;
+  }
+
+  Color _getPrimaryColor() {
+    return widget.isDarkMode ? Colors.blue[300]! : Colors.blue[900]!;
+  }
+
+  Color _getSecondaryColor() {
+    return widget.isDarkMode ? Colors.grey[300]! : Colors.blue[800]!;
+  }
+
+  Color _getAccentColor() {
+    return widget.isDarkMode ? Colors.blue[400]! : Colors.blue[700]!;
+  }
+
+  Color _getContainerColor() {
+    return widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[50]!;
+  }
+
+  Color _getIconBackgroundColor() {
+    return widget.isDarkMode ? Colors.blue[800]!.withOpacity(0.3) : Colors.blue[100]!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +60,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     List<FlSpot> chartData = _getChartData();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _getBackgroundColor(),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -77,7 +106,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                   letterSpacing: -0.5,
                 ),
               ),
@@ -86,7 +115,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 'Track your hydration progress',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: Colors.blue[700],
+                  color: _getSecondaryColor(),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -96,15 +125,21 @@ class _StatisticsScreenState extends State<StatisticsScreen>
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: widget.isDarkMode
+                  ? LinearGradient(
+                      colors: [Colors.blue[800]!, Colors.blue[600]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : LinearGradient(
+                      colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.blue.withOpacity(0.15),
+                  color: Colors.blue.withOpacity(widget.isDarkMode ? 0.3 : 0.15),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -112,7 +147,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
             ),
             child: Icon(
               Icons.analytics_outlined,
-              color: Colors.blue[700],
+              color: widget.isDarkMode ? Colors.blue[200] : Colors.blue[700],
               size: 28,
             ),
           ),
@@ -130,7 +165,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           style: GoogleFonts.poppins(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Colors.blue[800],
+            color: _getPrimaryColor(),
           ),
         ),
         const SizedBox(height: 16),
@@ -141,7 +176,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 'Total Water',
                 '${totalWater.toInt()} ml',
                 Icons.local_drink_outlined,
-                [Colors.blue[500]!, Colors.lightBlue[400]!],
+                widget.isDarkMode
+                    ? [Colors.blue[600]!, Colors.blue[400]!]
+                    : [Colors.blue[500]!, Colors.lightBlue[400]!],
               ),
             ),
             const SizedBox(width: 12),
@@ -150,7 +187,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 'Days Tracked',
                 '$daysTracked days',
                 Icons.calendar_today_outlined,
-                [Colors.green[500]!, Colors.lightGreen[400]!],
+                widget.isDarkMode
+                    ? [Colors.green[600]!, Colors.green[400]!]
+                    : [Colors.green[500]!, Colors.lightGreen[400]!],
               ),
             ),
           ],
@@ -160,7 +199,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           'Average Daily',
           '${averageDaily.toInt()} ml',
           Icons.timeline_outlined,
-          [Colors.orange[500]!, Colors.orange[300]!],
+          widget.isDarkMode
+              ? [Colors.orange[600]!, Colors.orange[400]!]
+              : [Colors.orange[500]!, Colors.orange[300]!],
         ),
       ],
     );
@@ -178,7 +219,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: colors[0].withOpacity(0.3),
+            color: colors[0].withOpacity(widget.isDarkMode ? 0.4 : 0.3),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -227,21 +268,17 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -256,16 +293,16 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: _getCardColor(),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.blue.withOpacity(0.2),
+                    color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.2),
                   ),
                 ),
                 child: Row(
@@ -289,19 +326,19 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                   show: true,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: Colors.blue.withOpacity(0.2),
+                      color: Colors.blue.withOpacity(widget.isDarkMode ? 0.1 : 0.2),
                       strokeWidth: 1,
                     );
                   },
                   getDrawingVerticalLine: (value) {
                     if (_selectedPeriod == 'Week' && value == value.toDouble()) {
                       return FlLine(
-                        color: Colors.blue.withOpacity(0.2),
+                        color: Colors.blue.withOpacity(widget.isDarkMode ? 0.1 : 0.2),
                         strokeWidth: 1,
                       );
                     }
                     return FlLine(
-                      color: Colors.blue.withOpacity(0.1),
+                      color: Colors.blue.withOpacity(widget.isDarkMode ? 0.05 : 0.1),
                       strokeWidth: 1,
                     );
                   },
@@ -318,7 +355,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                             _getBottomTitle(value.toInt()),
                             style: GoogleFonts.poppins(
                               fontSize: 11,
-                              color: Colors.blue[800],
+                              color: _getSecondaryColor(),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -335,7 +372,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                           '${value.toInt()}ml',
                           style: GoogleFonts.poppins(
                             fontSize: 11,
-                            color: Colors.blue[800],
+                            color: _getSecondaryColor(),
                             fontWeight: FontWeight.w500,
                           ),
                         );
@@ -349,7 +386,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 borderData: FlBorderData(
                   show: true,
                   border: Border.all(
-                    color: Colors.blue.withOpacity(0.3),
+                    color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3),
                     width: 1,
                   ),
                 ),
@@ -357,15 +394,20 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                   LineChartBarData(
                     spots: chartData,
                     isCurved: false,
-                    color: Colors.blue,
+                    color: widget.isDarkMode ? Colors.blue[300]! : Colors.blue,
                     barWidth: 4,
                     belowBarData: BarAreaData(
                       show: true,
                       gradient: LinearGradient(
-                        colors: [
-                          Colors.blue.withOpacity(0.3),
-                          Colors.blue.withOpacity(0.1),
-                        ],
+                        colors: widget.isDarkMode
+                            ? [
+                                Colors.blue.withOpacity(0.2),
+                                Colors.blue.withOpacity(0.05),
+                              ]
+                            : [
+                                Colors.blue.withOpacity(0.3),
+                                Colors.blue.withOpacity(0.1),
+                              ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -375,14 +417,16 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                       getDotPainter: (spot, percent, barData, index) {
                         return FlDotCirclePainter(
                           radius: 4,
-                          color: Colors.white,
+                          color: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
                           strokeWidth: 2,
-                          strokeColor: Colors.blue,
+                          strokeColor: widget.isDarkMode ? Colors.blue[300]! : Colors.blue,
                         );
                       },
                     ),
                     gradient: LinearGradient(
-                      colors: [Colors.blue[700]!, Colors.lightBlue[400]!],
+                      colors: widget.isDarkMode
+                          ? [Colors.blue[400]!, Colors.blue[200]!]
+                          : [Colors.blue[700]!, Colors.lightBlue[400]!],
                     ),
                   ),
                 ],
@@ -407,7 +451,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
         decoration: BoxDecoration(
           gradient: isSelected
               ? LinearGradient(
-                  colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                  colors: widget.isDarkMode
+                      ? [Colors.blue[600]!, Colors.blue[400]!]
+                      : [Colors.blue[500]!, Colors.lightBlue[700]!],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 )
@@ -419,7 +465,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           period,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: isSelected ? Colors.white : Colors.blue[700],
+            color: isSelected ? Colors.white : _getSecondaryColor(),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         ),
@@ -431,21 +477,17 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -457,7 +499,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
+              color: _getPrimaryColor(),
             ),
           ),
           const SizedBox(height: 20),
@@ -469,7 +511,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                   show: true,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: Colors.blue.withOpacity(0.2),
+                      color: Colors.blue.withOpacity(widget.isDarkMode ? 0.1 : 0.2),
                       strokeWidth: 1,
                     );
                   },
@@ -488,7 +530,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                               keys[value.toInt()],
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
-                                color: Colors.blue[800],
+                                color: _getSecondaryColor(),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -507,7 +549,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                           '${value.toInt()}ml',
                           style: GoogleFonts.poppins(
                             fontSize: 11,
-                            color: Colors.blue[800],
+                            color: _getSecondaryColor(),
                             fontWeight: FontWeight.w500,
                           ),
                         );
@@ -521,7 +563,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                 borderData: FlBorderData(
                   show: true,
                   border: Border.all(
-                    color: Colors.blue.withOpacity(0.3),
+                    color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3),
                     width: 1,
                   ),
                 ),
@@ -533,7 +575,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.5),
+              color: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white.withOpacity(0.5),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -549,7 +591,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.blue[800],
+                    color: _getPrimaryColor(),
                   ),
                 ),
               ],
@@ -679,19 +721,19 @@ class _StatisticsScreenState extends State<StatisticsScreen>
   Color _getDrinkColor(String drinkType) {
     switch (drinkType) {
       case 'Water':
-        return Colors.blue;
+        return widget.isDarkMode ? Colors.blue[300]! : Colors.blue;
       case 'Coffee':
-        return Colors.brown;
+        return widget.isDarkMode ? Colors.brown[300]! : Colors.brown;
       case 'Tea':
-        return Colors.orange;
+        return widget.isDarkMode ? Colors.orange[300]! : Colors.orange;
       case 'Soda':
-        return Colors.red;
+        return widget.isDarkMode ? Colors.red[300]! : Colors.red;
       case 'Juice':
-        return Colors.green;
+        return widget.isDarkMode ? Colors.green[300]! : Colors.green;
       case 'Milk':
-        return Colors.grey;
+        return widget.isDarkMode ? Colors.grey[300]! : Colors.grey;
       default:
-        return Colors.blue;
+        return widget.isDarkMode ? Colors.blue[300]! : Colors.blue;
     }
   }
 }

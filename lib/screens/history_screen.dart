@@ -5,8 +5,37 @@ import '../models/water_entry.dart';
 
 class HistoryScreen extends StatelessWidget {
   final List<WaterEntry> history;
+  final bool isDarkMode;
 
-  const HistoryScreen({Key? key, required this.history}) : super(key: key);
+  const HistoryScreen({Key? key, required this.history, required this.isDarkMode}) : super(key: key);
+
+  Color _getBackgroundColor() {
+    return isDarkMode ? Color(0xFF121212) : Colors.white;
+  }
+
+  Color _getCardColor() {
+    return isDarkMode ? Color(0xFF1E1E1E) : Colors.white;
+  }
+
+  Color _getPrimaryColor() {
+    return isDarkMode ? Colors.blue[300]! : Colors.blue[900]!;
+  }
+
+  Color _getSecondaryColor() {
+    return isDarkMode ? Colors.grey[300]! : Colors.blue[800]!;
+  }
+
+  Color _getAccentColor() {
+    return isDarkMode ? Colors.blue[400]! : Colors.blue[700]!;
+  }
+
+  Color _getContainerColor() {
+    return isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[50]!;
+  }
+
+  Color _getIconBackgroundColor() {
+    return isDarkMode ? Colors.blue[800]!.withOpacity(0.3) : Colors.blue[100]!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +58,7 @@ class HistoryScreen extends StatelessWidget {
     sortedEntries.sort((a, b) => b.key.compareTo(a.key));
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _getBackgroundColor(),
       body: SafeArea(
         child: Column(
           children: [
@@ -69,7 +98,7 @@ class HistoryScreen extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                   letterSpacing: -0.5,
                 ),
               ),
@@ -78,7 +107,7 @@ class HistoryScreen extends StatelessWidget {
                 'Your drinking history',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: Colors.blue[700],
+                  color: _getSecondaryColor(),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -88,15 +117,21 @@ class HistoryScreen extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: isDarkMode
+                  ? LinearGradient(
+                      colors: [Colors.blue[800]!, Colors.blue[600]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : LinearGradient(
+                      colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.blue.withOpacity(0.15),
+                  color: Colors.blue.withOpacity(isDarkMode ? 0.3 : 0.15),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -104,7 +139,7 @@ class HistoryScreen extends StatelessWidget {
             ),
             child: Icon(
               Icons.history_outlined,
-              color: Colors.blue[700],
+              color: isDarkMode ? Colors.blue[200] : Colors.blue[700],
               size: 28,
             ),
           ),
@@ -122,21 +157,17 @@ class HistoryScreen extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: _getContainerColor(),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: Colors.blue.withOpacity(isDarkMode ? 0.2 : 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(isDarkMode ? 0.2 : 0.1),
           width: 1,
         ),
       ),
@@ -158,12 +189,12 @@ class HistoryScreen extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Colors.blue[100],
+            color: _getIconBackgroundColor(),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
             icon,
-            color: Colors.blue[700],
+            color: _getAccentColor(),
             size: 20,
           ),
         ),
@@ -173,14 +204,14 @@ class HistoryScreen extends StatelessWidget {
           style: GoogleFonts.poppins(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Colors.blue[900],
+            color: _getPrimaryColor(),
           ),
         ),
         Text(
           label,
           style: GoogleFonts.poppins(
             fontSize: 11,
-            color: Colors.blue[700],
+            color: _getSecondaryColor(),
           ),
         ),
       ],
@@ -195,13 +226,13 @@ class HistoryScreen extends StatelessWidget {
           width: 120,
           height: 120,
           decoration: BoxDecoration(
-            color: Colors.blue[50],
+            color: _getContainerColor(),
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.water_drop_outlined,
             size: 60,
-            color: Colors.blue[300],
+            color: isDarkMode ? Colors.blue[400] : Colors.blue[300],
           ),
         ),
         const SizedBox(height: 24),
@@ -210,7 +241,7 @@ class HistoryScreen extends StatelessWidget {
           style: GoogleFonts.poppins(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Colors.blue[900],
+            color: _getPrimaryColor(),
           ),
         ),
         const SizedBox(height: 12),
@@ -221,7 +252,7 @@ class HistoryScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               fontSize: 16,
-              color: Colors.blue[700],
+              color: _getSecondaryColor(),
               height: 1.5,
             ),
           ),
@@ -253,17 +284,17 @@ class HistoryScreen extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _getCardColor(),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.blue.withOpacity(0.1),
+                color: Colors.blue.withOpacity(isDarkMode ? 0.1 : 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
             ],
             border: Border.all(
-              color: Colors.blue.withOpacity(0.1),
+              color: Colors.blue.withOpacity(isDarkMode ? 0.1 : 0.1),
             ),
           ),
           child: Material(
@@ -289,14 +320,14 @@ class HistoryScreen extends StatelessWidget {
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.blue[900],
+                                color: _getPrimaryColor(),
                               ),
                             ),
                             Text(
                               dayName,
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
-                                color: Colors.blue[700],
+                                color: _getSecondaryColor(),
                               ),
                             ),
                           ],
@@ -306,7 +337,9 @@ class HistoryScreen extends StatelessWidget {
                               horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                              colors: isDarkMode
+                                  ? [Colors.blue[600]!, Colors.blue[400]!]
+                                  : [Colors.blue[500]!, Colors.lightBlue[700]!],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
@@ -330,7 +363,7 @@ class HistoryScreen extends StatelessWidget {
                         'Drinks:',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: Colors.blue[800],
+                          color: _getSecondaryColor(),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -344,11 +377,11 @@ class HistoryScreen extends StatelessWidget {
                                 horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: _getDrinkColor(drinkEntry.key)
-                                  .withOpacity(0.1),
+                                  .withOpacity(isDarkMode ? 0.2 : 0.1),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: _getDrinkColor(drinkEntry.key)
-                                    .withOpacity(0.3),
+                                    .withOpacity(isDarkMode ? 0.4 : 0.3),
                               ),
                             ),
                             child: Row(
@@ -380,7 +413,7 @@ class HistoryScreen extends StatelessWidget {
                       '${entriesForDay.length} drinks total',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: Colors.blue[600],
+                        color: _getSecondaryColor(),
                       ),
                     ),
                   ],
@@ -396,19 +429,19 @@ class HistoryScreen extends StatelessWidget {
   Color _getDrinkColor(String drinkType) {
     switch (drinkType) {
       case 'Water':
-        return Colors.blue;
+        return isDarkMode ? Colors.blue[300]! : Colors.blue;
       case 'Coffee':
-        return Colors.brown;
+        return isDarkMode ? Colors.brown[300]! : Colors.brown;
       case 'Tea':
-        return Colors.orange;
+        return isDarkMode ? Colors.orange[300]! : Colors.orange;
       case 'Soda':
-        return Colors.red;
+        return isDarkMode ? Colors.red[300]! : Colors.red;
       case 'Juice':
-        return Colors.green;
+        return isDarkMode ? Colors.green[300]! : Colors.green;
       case 'Milk':
-        return Colors.grey;
+        return isDarkMode ? Colors.grey[300]! : Colors.grey;
       default:
-        return Colors.blue;
+        return isDarkMode ? Colors.blue[300]! : Colors.blue;
     }
   }
 

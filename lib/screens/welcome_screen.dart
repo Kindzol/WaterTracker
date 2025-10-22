@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 class WelcomeScreen extends StatelessWidget {
   final VoidCallback onGetStarted;
 
-  const WelcomeScreen({Key? key, required this.onGetStarted}) : super(key: key);
+  const WelcomeScreen({Key? key, required this.onGetStarted, required bool isDarkMode}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

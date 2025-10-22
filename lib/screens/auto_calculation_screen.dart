@@ -4,8 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AutoCalculationScreen extends StatefulWidget {
   final Function(double) onGoalCalculated;
+  final bool isDarkMode;
 
-  const AutoCalculationScreen({Key? key, required this.onGoalCalculated})
+  const AutoCalculationScreen({Key? key, required this.onGoalCalculated, required this.isDarkMode})
       : super(key: key);
 
   @override
@@ -21,6 +22,38 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
   String _weather = 'Normal';
   bool _isPregnant = false;
   bool _isBreastfeeding = false;
+
+  Color _getBackgroundColor() {
+    return widget.isDarkMode ? Color(0xFF121212) : Colors.white;
+  }
+
+  Color _getCardColor() {
+    return widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white;
+  }
+
+  Color _getPrimaryColor() {
+    return widget.isDarkMode ? Colors.blue[300]! : Colors.blue[900]!;
+  }
+
+  Color _getSecondaryColor() {
+    return widget.isDarkMode ? Colors.grey[300]! : Colors.blue[800]!;
+  }
+
+  Color _getAccentColor() {
+    return widget.isDarkMode ? Colors.blue[400]! : Colors.blue[700]!;
+  }
+
+  Color _getContainerColor() {
+    return widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[50]!;
+  }
+
+  Color _getIconBackgroundColor() {
+    return widget.isDarkMode ? Colors.blue[800]!.withOpacity(0.3) : Colors.blue[100]!;
+  }
+
+  Color _getTextFieldColor() {
+    return widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[50]!.withOpacity(0.3);
+  }
 
   @override
   void initState() {
@@ -116,17 +149,17 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _getCardColor(),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.1),
+            color: Colors.blue.withOpacity(widget.isDarkMode ? 0.1 : 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withOpacity(widget.isDarkMode ? 0.1 : 0.1),
         ),
       ),
       child: Column(
@@ -137,7 +170,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Colors.blue[800],
+              color: _getPrimaryColor(),
             ),
           ),
           const SizedBox(height: 12),
@@ -158,24 +191,24 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
       initialValue: initialValue,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: GoogleFonts.poppins(color: Colors.blue[700]),
+        labelStyle: GoogleFonts.poppins(color: _getSecondaryColor()),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue[700]!),
+          borderSide: BorderSide(color: _getAccentColor()),
         ),
         filled: true,
-        fillColor: Colors.blue[50]!.withOpacity(0.3),
+        fillColor: _getTextFieldColor(),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
-      style: GoogleFonts.poppins(color: Colors.blue[900]),
+      style: GoogleFonts.poppins(color: _getPrimaryColor()),
       keyboardType: keyboardType,
       validator: validator,
       onChanged: onChanged,
@@ -192,28 +225,34 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
       value: value,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: GoogleFonts.poppins(color: Colors.blue[700]),
+        labelStyle: GoogleFonts.poppins(color: _getSecondaryColor()),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue.withOpacity(0.3)),
+          borderSide: BorderSide(color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue[700]!),
+          borderSide: BorderSide(color: _getAccentColor()),
         ),
         filled: true,
-        fillColor: Colors.blue[50]!.withOpacity(0.3),
+        fillColor: _getTextFieldColor(),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
-      style: GoogleFonts.poppins(color: Colors.blue[900]),
+      style: GoogleFonts.poppins(color: _getPrimaryColor()),
+      dropdownColor: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
       items: items.map((String value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(value),
+          child: Text(
+            value,
+            style: GoogleFonts.poppins(
+              color: _getPrimaryColor(),
+            ),
+          ),
         );
       }).toList(),
       onChanged: onChanged,
@@ -233,10 +272,10 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: value ? Colors.blue[500] : Colors.transparent,
+              color: value ? _getAccentColor() : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
-                color: value ? Colors.blue[500]! : Colors.grey[400]!,
+                color: value ? _getAccentColor() : Colors.grey[400]!,
                 width: 2,
               ),
             ),
@@ -256,7 +295,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
             title,
             style: GoogleFonts.poppins(
               fontSize: 14,
-              color: Colors.blue[800],
+              color: _getPrimaryColor(),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -270,7 +309,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
     final calculatedGoal = _calculateWaterGoal();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _getBackgroundColor(),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -286,21 +325,17 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: _getContainerColor(),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blue.withOpacity(0.15),
+                      color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.15),
                       blurRadius: 15,
                       offset: const Offset(0, 5),
                     ),
                   ],
                   border: Border.all(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Colors.blue.withOpacity(widget.isDarkMode ? 0.2 : 0.1),
                     width: 1,
                   ),
                 ),
@@ -310,12 +345,12 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                       width: 50,
                       height: 50,
                       decoration: BoxDecoration(
-                        color: Colors.blue[100],
+                        color: _getIconBackgroundColor(),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.calculate_outlined,
-                        color: Colors.blue[700],
+                        color: _getAccentColor(),
                         size: 28,
                       ),
                     ),
@@ -329,7 +364,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue[900],
+                              color: _getPrimaryColor(),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -337,7 +372,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                             'Get personalized daily water goal based on your lifestyle',
                             style: GoogleFonts.poppins(
                               fontSize: 14,
-                              color: Colors.blue[800],
+                              color: _getSecondaryColor(),
                               height: 1.4,
                             ),
                           ),
@@ -456,14 +491,16 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                    colors: widget.isDarkMode
+                        ? [Colors.blue[600]!, Colors.blue[400]!]
+                        : [Colors.blue[500]!, Colors.lightBlue[700]!],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blue.withOpacity(0.4),
+                      color: Colors.blue.withOpacity(widget.isDarkMode ? 0.4 : 0.4),
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -511,7 +548,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blue.withOpacity(0.3),
+                      color: Colors.blue.withOpacity(widget.isDarkMode ? 0.3 : 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -528,7 +565,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                             'Daily goal set to ${calculatedGoal.toInt()} ml! 💧',
                             style: GoogleFonts.poppins(),
                           ),
-                          backgroundColor: Colors.blue[700],
+                          backgroundColor: widget.isDarkMode ? Colors.blue[600] : Colors.blue[700],
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -538,7 +575,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue[600],
+                    backgroundColor: widget.isDarkMode ? Colors.blue[600] : Colors.blue[600],
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -576,7 +613,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: _getPrimaryColor(),
                   letterSpacing: -0.5,
                 ),
               ),
@@ -585,7 +622,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
                 'Personalized water goal calculator 🧮',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: Colors.blue[700],
+                  color: _getSecondaryColor(),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -595,15 +632,21 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: widget.isDarkMode
+                  ? LinearGradient(
+                      colors: [Colors.blue[800]!, Colors.blue[600]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : LinearGradient(
+                      colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.blue.withOpacity(0.15),
+                  color: Colors.blue.withOpacity(widget.isDarkMode ? 0.3 : 0.15),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -611,7 +654,7 @@ class _AutoCalculationScreenState extends State<AutoCalculationScreen> {
             ),
             child: Icon(
               Icons.water_drop,
-              color: Colors.blue[700],
+              color: widget.isDarkMode ? Colors.blue[200] : Colors.blue[700],
               size: 28,
             ),
           ),

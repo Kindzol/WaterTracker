@@ -102,7 +102,7 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     return LayoutBuilder(
       builder: (context, constraints) {
         bool isDesktop = constraints.maxWidth > 600;
-        double dialogWidth = isDesktop ? 500 : MediaQuery.of(context).size.width * 0.95;
+        double dialogWidth = isDesktop ? 562 : MediaQuery.of(context).size.width * 0.95;
         double horizontalPadding = isDesktop ? 40 : 24;
         double verticalPadding = isDesktop ? 32 : 24;
 

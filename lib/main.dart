@@ -24,6 +24,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
   double _dailyGoal = 2000.0;
   List<WaterEntry> _history = [];
   bool _isFirstTime = true;
+  bool _isDarkMode = false;
 
   @override
   void initState() {
@@ -37,6 +38,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
       _currentWater = prefs.getDouble('currentWater') ?? 0.0;
       _dailyGoal = prefs.getDouble('dailyGoal') ?? 2000.0;
       _isFirstTime = prefs.getBool('isFirstTime') ?? true;
+      _isDarkMode = prefs.getBool('isDarkMode') ?? false;
 
       final historyJson = prefs.getStringList('waterHistory') ?? [];
       _history =
@@ -49,6 +51,7 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     prefs.setDouble('currentWater', _currentWater);
     prefs.setDouble('dailyGoal', _dailyGoal);
     prefs.setBool('isFirstTime', _isFirstTime);
+    prefs.setBool('isDarkMode', _isDarkMode);
 
     final historyJson = _history.map((entry) => entry.toJson()).toList();
     prefs.setStringList('waterHistory', historyJson);
@@ -80,7 +83,6 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
   _resetDaily() {
     setState(() {
       _currentWater = 0.0;
-      // Remove all entries for the current day
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
       DateTime endOfDay = startOfDay.add(Duration(days: 1));
@@ -88,7 +90,6 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
           entry.dateTime.isAfter(startOfDay) &&
           entry.dateTime.isBefore(endOfDay) &&
           !entry.isReset);
-      // Add reset entry
       _history.add(
           WaterEntry(amount: 0.0, dateTime: DateTime.now(), isReset: true));
     });
@@ -131,6 +132,13 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     _saveData();
   }
 
+  void _toggleDarkMode(bool value) {
+    setState(() {
+      _isDarkMode = value;
+    });
+    _saveData();
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Widget> _screens = [
@@ -142,30 +150,78 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
         onAddDrinkEntry: _addDrinkEntry,
         onReset: _resetDaily,
         onRemoveEntry: _removeEntry,
+        isDarkMode: _isDarkMode,
       ),
-      StatisticsScreen(history: _history),
-      HistoryScreen(history: _history),
-      AutoCalculationScreen(onGoalCalculated: _setDailyGoal),
+      StatisticsScreen(history: _history, isDarkMode: _isDarkMode),
+      HistoryScreen(history: _history, isDarkMode: _isDarkMode),
+      AutoCalculationScreen(onGoalCalculated: _setDailyGoal, isDarkMode: _isDarkMode),
       SettingsScreen(
         dailyGoal: _dailyGoal,
         onGoalChanged: _setDailyGoal,
         onResetAllData: _resetAllData,
         onExportData: _exportData,
+        isDarkMode: _isDarkMode,
+        onDarkModeChanged: _toggleDarkMode,
       ),
     ];
 
     return MaterialApp(
       title: 'WaterMate',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.white, // Dodane białe tło
-      ),
-      home: _isFirstTime ? WelcomeScreen(onGetStarted: _onGetStarted) : _buildResponsiveLayout(_screens),
+      theme: _isDarkMode ? _buildDarkTheme() : _buildLightTheme(),
+      home: _isFirstTime 
+          ? WelcomeScreen(
+              onGetStarted: _onGetStarted,
+              isDarkMode: _isDarkMode,
+            ) 
+          : _buildResponsiveLayout(_screens),
       routes: {
         '/home': (context) => _buildResponsiveLayout(_screens),
       },
+    );
+  }
+
+  ThemeData _buildLightTheme() {
+    return ThemeData(
+      primarySwatch: Colors.blue,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
+      useMaterial3: true,
+      scaffoldBackgroundColor: Colors.white,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.blue[800],
+        elevation: 0,
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: Colors.white,
+        selectedItemColor: Colors.blue[700],
+        unselectedItemColor: Colors.grey[600],
+      ),
+    );
+  }
+
+  ThemeData _buildDarkTheme() {
+    return ThemeData(
+      primarySwatch: Colors.blue,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: Color(0xFF121212),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Color(0xFF1E1E1E),
+        elevation: 0,
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: Color(0xFF1E1E1E),
+        selectedItemColor: Colors.blue[300],
+        unselectedItemColor: Colors.grey[400],
+      ),
+      cardTheme: CardThemeData(
+        color: Color(0xFF1E1E1E),
+        elevation: 2,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Color(0xFF1E1E1E),
+      ),
     );
   }
 
@@ -174,13 +230,13 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
       builder: (context, constraints) {
         bool isDesktop = constraints.maxWidth > 600;
         return Scaffold(
-          backgroundColor: Colors.white, // Dodane białe tło
+          backgroundColor: _isDarkMode ? Color(0xFF121212) : Colors.white,
           body: Row(
             children: [
               if (isDesktop) _buildDesktopNavigationBar(),
               Expanded(
                 child: Container(
-                  color: Colors.white, // Dodane białe tło
+                  color: _isDarkMode ? Color(0xFF121212) : Colors.white,
                   child: Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: isDesktop ? 800 : double.infinity),
@@ -201,17 +257,21 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     return Container(
       width: 100,
       decoration: BoxDecoration(
-        color: Colors.white, // Zmienione na białe tło
+        color: _isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor cienia na bardziej neutralny
+            color: _isDarkMode 
+                ? Colors.black.withOpacity(0.3)
+                : Colors.grey.withOpacity(0.1),
             blurRadius: 20,
             offset: const Offset(2, 0),
           ),
         ],
         border: Border(
           right: BorderSide(
-            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor obramowania
+            color: _isDarkMode 
+                ? Colors.grey.withOpacity(0.2)
+                : Colors.grey.withOpacity(0.1),
             width: 1,
           ),
         ),
@@ -276,7 +336,9 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.blue[50] : Colors.transparent, // Delikatne niebieskie tło dla aktywnego elementu
+              color: isSelected 
+                  ? (_isDarkMode ? Colors.blue[800]!.withOpacity(0.3) : Colors.blue[50])
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -288,14 +350,16 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
                   decoration: isSelected
                       ? BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                            colors: _isDarkMode
+                                ? [Colors.blue[600]!, Colors.blue[400]!]
+                                : [Colors.blue[500]!, Colors.lightBlue[700]!],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.blue.withOpacity(0.3),
+                              color: Colors.blue.withOpacity(_isDarkMode ? 0.4 : 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -308,7 +372,11 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
                   child: Icon(
                     isSelected ? activeIcon : icon,
                     size: 22,
-                    color: isSelected ? Colors.white : Colors.blue[700]!.withOpacity(0.7),
+                    color: isSelected 
+                        ? Colors.white 
+                        : _isDarkMode 
+                            ? Colors.blue[300]!.withOpacity(0.7)
+                            : Colors.blue[700]!.withOpacity(0.7),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -318,7 +386,11 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? Colors.blue[800] : Colors.blue[700]!.withOpacity(0.7),
+                    color: isSelected 
+                        ? (_isDarkMode ? Colors.blue[200] : Colors.blue[800])
+                        : _isDarkMode 
+                            ? Colors.blue[300]!.withOpacity(0.7)
+                            : Colors.blue[700]!.withOpacity(0.7),
                   ),
                 ),
               ],
@@ -333,17 +405,21 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     return Container(
       height: 80,
       decoration: BoxDecoration(
-        color: Colors.white, // Zapewnione białe tło
+        color: _isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor cienia
+            color: _isDarkMode
+                ? Colors.black.withOpacity(0.3)
+                : Colors.grey.withOpacity(0.1),
             blurRadius: 20,
             offset: const Offset(0, -2),
           ),
         ],
         border: Border(
           top: BorderSide(
-            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor obramowania
+            color: _isDarkMode
+                ? Colors.grey.withOpacity(0.2)
+                : Colors.grey.withOpacity(0.1),
             width: 1,
           ),
         ),
@@ -412,14 +488,16 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
                   decoration: isSelected
                       ? BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                            colors: _isDarkMode
+                                ? [Colors.blue[600]!, Colors.blue[400]!]
+                                : [Colors.blue[500]!, Colors.lightBlue[700]!],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.blue.withOpacity(0.3),
+                              color: Colors.blue.withOpacity(_isDarkMode ? 0.4 : 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -432,7 +510,11 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
                   child: Icon(
                     isSelected ? activeIcon : icon,
                     size: 20,
-                    color: isSelected ? Colors.white : Colors.blue[700]!.withOpacity(0.7),
+                    color: isSelected 
+                        ? Colors.white 
+                        : _isDarkMode 
+                            ? Colors.blue[300]!.withOpacity(0.7)
+                            : Colors.blue[700]!.withOpacity(0.7),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -441,7 +523,11 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? Colors.blue[800] : Colors.blue[700]!.withOpacity(0.7),
+                    color: isSelected 
+                        ? (_isDarkMode ? Colors.blue[200] : Colors.blue[800])
+                        : _isDarkMode 
+                            ? Colors.blue[300]!.withOpacity(0.7)
+                            : Colors.blue[700]!.withOpacity(0.7),
                   ),
                 ),
               ],

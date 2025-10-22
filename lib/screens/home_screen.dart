@@ -16,6 +16,7 @@ class HomeScreen extends StatefulWidget {
   final Function(WaterEntry) onAddDrinkEntry;
   final VoidCallback onReset;
   final Function(WaterEntry) onRemoveEntry;
+  final bool isDarkMode;
 
   const HomeScreen({
     Key? key,
@@ -26,6 +27,7 @@ class HomeScreen extends StatefulWidget {
     required this.onAddDrinkEntry,
     required this.onReset,
     required this.onRemoveEntry,
+    required this.isDarkMode,
   }) : super(key: key);
 
   @override
@@ -117,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (progress > 1.0) progress = 1.0;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: widget.isDarkMode ? Color(0xFF121212) : Colors.white,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -200,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen>
                 style: GoogleFonts.poppins(
                   fontSize: isDesktop ? 40 : 32,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
+                  color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[900],
                   letterSpacing: -0.5,
                 ),
               ),
@@ -209,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen>
                 'Your personal hydration tracker 💧',
                 style: GoogleFonts.poppins(
                   fontSize: isDesktop ? 16 : 14,
-                  color: Colors.blue[700],
+                  color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[700],
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -249,20 +251,26 @@ class _HomeScreenState extends State<HomeScreen>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.lightBlue[50]!],
+          colors: widget.isDarkMode
+              ? [Color(0xFF2D2D2D), Color(0xFF3D3D3D)]
+              : [Colors.blue[50]!, Colors.lightBlue[50]!],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
+            color: widget.isDarkMode
+                ? Colors.black.withOpacity(0.3)
+                : Colors.blue.withOpacity(0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
         border: Border.all(
-          color: Colors.blue.withOpacity(0.1),
+          color: widget.isDarkMode
+              ? Colors.grey.withOpacity(0.2)
+              : Colors.blue.withOpacity(0.1),
           width: 1,
         ),
       ),
@@ -272,12 +280,12 @@ class _HomeScreenState extends State<HomeScreen>
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: Colors.blue[100],
+              color: widget.isDarkMode ? Color(0xFF2D2D2D) : Colors.blue[100],
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.lightbulb_outlined,
-              color: Colors.blue[700],
+              color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[700],
               size: 28,
             ),
           ),
@@ -291,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen>
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue[900],
+                    color: widget.isDarkMode ? Colors.white : Colors.blue[900],
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -299,7 +307,7 @@ class _HomeScreenState extends State<HomeScreen>
                   _getDailyTip(),
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: Colors.blue[800],
+                    color: widget.isDarkMode ? Colors.white70 : Colors.blue[800],
                     height: 1.4,
                   ),
                 ),
@@ -319,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen>
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.blue[800],
+            color: widget.isDarkMode ? Colors.white : Colors.blue[800],
           ),
         ),
         const SizedBox(height: 16),
@@ -327,17 +335,21 @@ class _HomeScreenState extends State<HomeScreen>
           margin: const EdgeInsets.symmetric(horizontal: 20),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.blue.withOpacity(0.1),
+                color: widget.isDarkMode
+                    ? Colors.black.withOpacity(0.2)
+                    : Colors.blue.withOpacity(0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
             ],
             border: Border.all(
-              color: Colors.blue.withOpacity(0.1),
+              color: widget.isDarkMode
+                  ? Colors.grey.withOpacity(0.2)
+                  : Colors.blue.withOpacity(0.1),
             ),
           ),
           child: Row(
@@ -392,7 +404,7 @@ class _HomeScreenState extends State<HomeScreen>
           style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Colors.blue[800],
+            color: widget.isDarkMode ? Colors.white70 : Colors.blue[800],
           ),
         ),
       ],
