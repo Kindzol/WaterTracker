@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen>
             _animationController.forward();
           });
         },
-        isDarkMode: widget.isDarkMode, // Dodaj ten parametr
+        isDarkMode: widget.isDarkMode,
       );
     },
   );
@@ -122,77 +122,71 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       backgroundColor: widget.isDarkMode ? Color(0xFF121212) : Colors.white,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            bool isDesktop = constraints.maxWidth > 600;
-            double horizontalPadding = isDesktop ? 40.0 : 20.0;
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: Column(
-                  children: [
-                    // App Header
-                    _buildAppHeader(isDesktop),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                // App Header
+                _buildAppHeader(),
 
-                    const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-                    // Daily Health Tip Box
-                    _buildDailyTipCard(),
+                // Daily Health Tip Box
+                _buildDailyTipCard(),
 
-                    const SizedBox(height: 32),
+                const SizedBox(height: 32),
 
-                    // Progress visualization
-                    WaterBottleProgress(
-                      currentWater: widget.currentWater,
-                      dailyGoal: widget.dailyGoal,
-                      progress: progress,
-                      animationController: _animationController,
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // Drink type breakdown bar
-                    DrinkTypeBar(
-                      history: widget.history,
-                      onRemoveEntry: widget.onRemoveEntry,
-                      onAddEntry: widget.onAddDrinkEntry,
-                      isDarkMode: widget.isDarkMode, // Dodaj ten parametr
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // Quick add buttons section
-                    _buildQuickAddSection(),
-
-                    const SizedBox(height: 24),
-
-                    // Main add water button
-                    _buildMainAddButton(),
-
-                    const SizedBox(height: 32),
-
-                    // Day summary
-                    DaySummary(
-                      currentWater: widget.currentWater,
-                      dailyGoal: widget.dailyGoal,
-                      onReset: widget.onReset,
-                    ),
-
-                    const SizedBox(height: 20),
-                  ],
+                // Progress visualization
+                WaterBottleProgress(
+                  currentWater: widget.currentWater,
+                  dailyGoal: widget.dailyGoal,
+                  progress: progress,
+                  animationController: _animationController,
                 ),
-              ),
-            );
-          },
+
+                const SizedBox(height: 32),
+
+                // Drink type breakdown bar
+                DrinkTypeBar(
+                  history: widget.history,
+                  onRemoveEntry: widget.onRemoveEntry,
+                  onAddEntry: widget.onAddDrinkEntry,
+                  isDarkMode: widget.isDarkMode,
+                ),
+
+                const SizedBox(height: 32),
+
+                // Quick add buttons section
+                _buildQuickAddSection(),
+
+                const SizedBox(height: 24),
+
+                // Main add water button
+                _buildMainAddButton(),
+
+                const SizedBox(height: 32),
+
+                // Day summary
+                DaySummary(
+                  currentWater: widget.currentWater,
+                  dailyGoal: widget.dailyGoal,
+                  onReset: widget.onReset,
+                ),
+
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildAppHeader(bool isDesktop) {
+  Widget _buildAppHeader() {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 24, vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -202,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 'WaterMate',
                 style: GoogleFonts.poppins(
-                  fontSize: isDesktop ? 40 : 32,
+                  fontSize: 32,
                   fontWeight: FontWeight.bold,
                   color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[900],
                   letterSpacing: -0.5,
@@ -212,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 'Your personal hydration tracker 💧',
                 style: GoogleFonts.poppins(
-                  fontSize: isDesktop ? 16 : 14,
+                  fontSize: 14,
                   color: widget.isDarkMode ? Colors.blue[300] : Colors.blue[700],
                   fontWeight: FontWeight.w500,
                 ),
@@ -220,8 +214,8 @@ class _HomeScreenState extends State<HomeScreen>
             ],
           ),
           Container(
-            width: isDesktop ? 60 : 50,
-            height: isDesktop ? 60 : 50,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Colors.blue[100]!, Colors.lightBlue[100]!],
@@ -249,7 +243,6 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildDailyTipCard() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -334,7 +327,6 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         const SizedBox(height: 16),
         Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: widget.isDarkMode ? Color(0xFF1E1E1E) : Colors.white,
@@ -415,7 +407,6 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildMainAddButton() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         children: [
           const SizedBox(height: 16),
