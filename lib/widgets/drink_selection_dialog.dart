@@ -99,405 +99,414 @@ class _DrinkSelectionDialogState extends State<DrinkSelectionDialog> {
     double currentHydration = drinkData[selectedDrinkType]!['hydration'];
     IconData currentDrinkIcon = drinkData[selectedDrinkType]!['icon'];
 
-    return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24), // Dodane paddingi dla lepszego wyglądu
-      child: Container(
-        width: MediaQuery.of(context).size.width * 0.95, // Szerszy dialog
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        bool isDesktop = constraints.maxWidth > 600;
+        double dialogWidth = isDesktop ? 500 : MediaQuery.of(context).size.width * 0.95;
+        double horizontalPadding = isDesktop ? 40 : 24;
+        double verticalPadding = isDesktop ? 32 : 24;
+
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          insetPadding: EdgeInsets.symmetric(horizontal: isDesktop ? 40 : 20, vertical: isDesktop ? 40 : 24),
+          child: Container(
+            width: dialogWidth,
+            padding: EdgeInsets.all(horizontalPadding),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.blue[400]!, Colors.blue[700]!],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.local_drink,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Add Drink',
-                          style: GoogleFonts.poppins(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blue[900],
-                          ),
-                        ),
-                        Text(
-                          'Select your drink type and amount',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: Colors.blue[700],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // Drink Type Selection
-              Text(
-                'Drink Type',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue[800],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  // Obliczamy szerokość dla 3 elementów w wierszu
-                  final availableWidth = constraints.maxWidth;
-                  final itemWidth = (availableWidth - 24) / 3; // 24 to całkowity odstęp (12*2)
-                  
-                  return Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: drinkData.entries.map((entry) {
-                      String drinkType = entry.key;
-                      Color color = entry.value['color'];
-                      double hydration = entry.value['hydration'];
-                      IconData icon = entry.value['icon'];
-                      bool isSelected = selectedDrinkType == drinkType;
-
-                      return SizedBox(
-                        width: itemWidth,
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              selectedDrinkType = drinkType;
-                              selectedContainer = drinkData[drinkType]!['containers'].keys.first;
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: isSelected
-                                  ? LinearGradient(
-                                      colors: [color.withOpacity(0.8), color],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    )
-                                  : LinearGradient(
-                                      colors: [
-                                        Colors.grey[50]!,
-                                        Colors.grey[100]!
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected
-                                    ? color.withOpacity(0.5)
-                                    : Colors.grey.withOpacity(0.3),
-                                width: 2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  icon,
-                                  color: isSelected ? Colors.white : color,
-                                  size: 24,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  drinkType,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: isSelected ? Colors.white : Colors.blue[800],
-                                  ),
-                                ),
-                                Text(
-                                  '${(hydration * 100).toInt()}%',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    color: isSelected
-                                        ? Colors.white.withOpacity(0.8)
-                                        : Colors.blue[600],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 24),
-
-              // Container Selection
-              Text(
-                'Container Size',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue[800],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  // Obliczamy szerokość dla 3 elementów w wierszu
-                  final availableWidth = constraints.maxWidth;
-                  final itemWidth = (availableWidth - 24) / 3; // 24 to całkowity odstęp (12*2)
-                  
-                  return Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: drinkData[selectedDrinkType]!['containers']
-                        .entries
-                        .map<Widget>((entry) {
-                      String containerName = entry.key;
-                      Map<String, dynamic> containerData = entry.value;
-                      bool isSelected = selectedContainer == containerName;
-
-                      return SizedBox(
-                        width: itemWidth,
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              selectedContainer = containerName;
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? currentDrinkColor.withOpacity(0.15)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected
-                                    ? currentDrinkColor
-                                    : Colors.grey.withOpacity(0.3),
-                                width: isSelected ? 2 : 1,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: currentDrinkColor.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: currentDrinkColor.withOpacity(0.3),
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    containerData['icon'],
-                                    color: currentDrinkColor,
-                                    size: 20,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  containerName,
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                    color: Colors.blue[800],
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${containerData['amount'].toInt()} ml',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    color: Colors.blue[600],
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
-
-              if (selectedContainer == 'Custom') ...[
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.blue.withOpacity(0.2)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  // Header
+                  Row(
                     children: [
-                      Text(
-                        'Custom Amount',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue[800],
+                      Container(
+                        width: isDesktop ? 56 : 48,
+                        height: isDesktop ? 56 : 48,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Colors.blue[400]!, Colors.blue[700]!],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.local_drink,
+                          color: Colors.white,
+                          size: isDesktop ? 28 : 24,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: customController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                            labelText: 'Enter amount in ml',
-                            labelStyle: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.blueGrey,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Add Drink',
+                              style: GoogleFonts.poppins(
+                                fontSize: isDesktop ? 28 : 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[900],
+                              ),
                             ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          prefixIcon: Icon(Icons.edit, color: currentDrinkColor),
-                          filled: true,
-                          fillColor: Colors.white,
+                            Text(
+                              'Select your drink type and amount',
+                              style: GoogleFonts.poppins(
+                                fontSize: isDesktop ? 16 : 14,
+                                color: Colors.blue[700],
+                              ),
+                            ),
+                          ],
                         ),
-                        onChanged: (value) {
-                          customAmount = double.tryParse(value) ?? 0.0;
-                        },
                       ),
                     ],
                   ),
-                ),
-              ],
 
-              const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-              // Action Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withOpacity(0.3)),
-                      ),
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: TextButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(
-                          'Cancel',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ),
+                  // Drink Type Selection
+                  Text(
+                    'Drink Type',
+                    style: GoogleFonts.poppins(
+                      fontSize: isDesktop ? 20 : 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue[800],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      height: 50,
+                  const SizedBox(height: 12),
+
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Calculate width for items in row
+                      final availableWidth = constraints.maxWidth;
+                      final itemWidth = (availableWidth - (isDesktop ? 32 : 24)) / (isDesktop ? 4 : 3); // spacing
+
+                      return Wrap(
+                        spacing: isDesktop ? 16 : 12,
+                        runSpacing: isDesktop ? 16 : 12,
+                        children: drinkData.entries.map((entry) {
+                          String drinkType = entry.key;
+                          Color color = entry.value['color'];
+                          double hydration = entry.value['hydration'];
+                          IconData icon = entry.value['icon'];
+                          bool isSelected = selectedDrinkType == drinkType;
+
+                          return SizedBox(
+                            width: itemWidth,
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  selectedDrinkType = drinkType;
+                                  selectedContainer = drinkData[drinkType]!['containers'].keys.first;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  gradient: isSelected
+                                      ? LinearGradient(
+                                          colors: [color.withOpacity(0.8), color],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        )
+                                      : LinearGradient(
+                                          colors: [
+                                            Colors.grey[50]!,
+                                            Colors.grey[100]!
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? color.withOpacity(0.5)
+                                        : Colors.grey.withOpacity(0.3),
+                                    width: 2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      icon,
+                                      color: isSelected ? Colors.white : color,
+                                      size: isDesktop ? 28 : 24,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      drinkType,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: isDesktop ? 14 : 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: isSelected ? Colors.white : Colors.blue[800],
+                                      ),
+                                    ),
+                                    Text(
+                                      '${(hydration * 100).toInt()}%',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: isDesktop ? 12 : 10,
+                                        color: isSelected
+                                            ? Colors.white.withOpacity(0.8)
+                                            : Colors.blue[600],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Container Selection
+                  Text(
+                    'Container Size',
+                    style: GoogleFonts.poppins(
+                      fontSize: isDesktop ? 20 : 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue[800],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Calculate width for items in row
+                      final availableWidth = constraints.maxWidth;
+                      final itemWidth = (availableWidth - (isDesktop ? 32 : 24)) / (isDesktop ? 4 : 3); // spacing
+
+                      return Wrap(
+                        spacing: isDesktop ? 16 : 12,
+                        runSpacing: isDesktop ? 16 : 12,
+                        children: drinkData[selectedDrinkType]!['containers']
+                            .entries
+                            .map<Widget>((entry) {
+                          String containerName = entry.key;
+                          Map<String, dynamic> containerData = entry.value;
+                          bool isSelected = selectedContainer == containerName;
+
+                          return SizedBox(
+                            width: itemWidth,
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  selectedContainer = containerName;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? currentDrinkColor.withOpacity(0.15)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? currentDrinkColor
+                                        : Colors.grey.withOpacity(0.3),
+                                    width: isSelected ? 2 : 1,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: isDesktop ? 48 : 40,
+                                      height: isDesktop ? 48 : 40,
+                                      decoration: BoxDecoration(
+                                        color: currentDrinkColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: currentDrinkColor.withOpacity(0.3),
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        containerData['icon'],
+                                        color: currentDrinkColor,
+                                        size: isDesktop ? 24 : 20,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      containerName,
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: isDesktop ? 13 : 11,
+                                        fontWeight: isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                        color: Colors.blue[800],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${containerData['amount'].toInt()} ml',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: isDesktop ? 12 : 10,
+                                        color: Colors.blue[600],
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+
+                  if (selectedContainer == 'Custom') ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [currentDrinkColor, currentDrinkColor.withOpacity(0.8)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: currentDrinkColor.withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
+                        color: Colors.blue[50],
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.blue.withOpacity(0.2)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Custom Amount',
+                            style: GoogleFonts.poppins(
+                              fontSize: isDesktop ? 18 : 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue[800],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: customController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                                labelText: 'Enter amount in ml',
+                                labelStyle: GoogleFonts.poppins(
+                                fontSize: isDesktop ? 16 : 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.blueGrey,
+                                ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              prefixIcon: Icon(Icons.edit, color: currentDrinkColor),
+                              filled: true,
+                              fillColor: Colors.white,
+                            ),
+                            onChanged: (value) {
+                              customAmount = double.tryParse(value) ?? 0.0;
+                            },
                           ),
                         ],
                       ),
-                      child: ElevatedButton(
-                        onPressed: _addDrink,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
+                    ),
+                  ],
+
+                  const SizedBox(height: 24),
+
+                  // Action Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: isDesktop ? 60 : 50,
+                          decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.withOpacity(0.3)),
                           ),
-                        ),
-                        child: Text(
-                          'Add Drink',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: TextButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: GoogleFonts.poppins(
+                                fontSize: isDesktop ? 18 : 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey[600],
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          height: isDesktop ? 60 : 50,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [currentDrinkColor, currentDrinkColor.withOpacity(0.8)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: currentDrinkColor.withOpacity(0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: _addDrink,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Add Drink',
+                              style: GoogleFonts.poppins(
+                                fontSize: isDesktop ? 18 : 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

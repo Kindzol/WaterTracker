@@ -119,67 +119,76 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            children: [
-              // App Header
-              _buildAppHeader(),
-              
-              const SizedBox(height: 16),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            bool isDesktop = constraints.maxWidth > 600;
+            double horizontalPadding = isDesktop ? 40.0 : 20.0;
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                child: Column(
+                  children: [
+                    // App Header
+                    _buildAppHeader(isDesktop),
 
-              // Daily Health Tip Box
-              _buildDailyTipCard(),
+                    const SizedBox(height: 16),
 
-              const SizedBox(height: 32),
+                    // Daily Health Tip Box
+                    _buildDailyTipCard(),
 
-              // Progress visualization
-              WaterBottleProgress(
-                currentWater: widget.currentWater,
-                dailyGoal: widget.dailyGoal,
-                progress: progress,
-                animationController: _animationController,
+                    const SizedBox(height: 32),
+
+                    // Progress visualization
+                    WaterBottleProgress(
+                      currentWater: widget.currentWater,
+                      dailyGoal: widget.dailyGoal,
+                      progress: progress,
+                      animationController: _animationController,
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    // Drink type breakdown bar
+                    DrinkTypeBar(
+                      history: widget.history,
+                      onRemoveEntry: widget.onRemoveEntry,
+                      onAddEntry: widget.onAddDrinkEntry,
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    // Quick add buttons section
+                    _buildQuickAddSection(),
+
+                    const SizedBox(height: 24),
+
+                    // Main add water button
+                    _buildMainAddButton(),
+
+                    const SizedBox(height: 32),
+
+                    // Day summary
+                    DaySummary(
+                      currentWater: widget.currentWater,
+                      dailyGoal: widget.dailyGoal,
+                      onReset: widget.onReset,
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
-
-              const SizedBox(height: 32),
-
-              // Drink type breakdown bar
-              DrinkTypeBar(
-                history: widget.history,
-                onRemoveEntry: widget.onRemoveEntry,
-                onAddEntry: widget.onAddDrinkEntry,
-              ),
-
-              const SizedBox(height: 32),
-
-              // Quick add buttons section
-              _buildQuickAddSection(),
-
-              const SizedBox(height: 24),
-
-              // Main add water button
-              _buildMainAddButton(),
-
-              const SizedBox(height: 32),
-
-              // Day summary
-              DaySummary(
-                currentWater: widget.currentWater,
-                dailyGoal: widget.dailyGoal,
-                onReset: widget.onReset,
-              ),
-
-              const SizedBox(height: 20),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildAppHeader() {
+  Widget _buildAppHeader(bool isDesktop) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 24, vertical: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -189,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 'WaterMate',
                 style: GoogleFonts.poppins(
-                  fontSize: 32,
+                  fontSize: isDesktop ? 40 : 32,
                   fontWeight: FontWeight.bold,
                   color: Colors.blue[900],
                   letterSpacing: -0.5,
@@ -199,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 'Your personal hydration tracker 💧',
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: isDesktop ? 16 : 14,
                   color: Colors.blue[700],
                   fontWeight: FontWeight.w500,
                 ),
@@ -207,8 +216,8 @@ class _HomeScreenState extends State<HomeScreen>
             ],
           ),
           Container(
-            width: 50,
-            height: 50,
+            width: isDesktop ? 60 : 50,
+            height: isDesktop ? 60 : 50,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Colors.blue[100]!, Colors.lightBlue[100]!],

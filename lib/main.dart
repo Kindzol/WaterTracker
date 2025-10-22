@@ -160,67 +160,91 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
         useMaterial3: true,
+        scaffoldBackgroundColor: Colors.white, // Dodane białe tło
       ),
-      home: _isFirstTime ? WelcomeScreen(onGetStarted: _onGetStarted) : Scaffold(
-        body: _screens[_selectedIndex],
-        bottomNavigationBar: _buildCustomNavigationBar(),
-      ),
+      home: _isFirstTime ? WelcomeScreen(onGetStarted: _onGetStarted) : _buildResponsiveLayout(_screens),
       routes: {
-        '/home': (context) => Scaffold(
-          body: _screens[_selectedIndex],
-          bottomNavigationBar: _buildCustomNavigationBar(),
-        ),
+        '/home': (context) => _buildResponsiveLayout(_screens),
       },
     );
   }
 
-  Widget _buildCustomNavigationBar() {
+  Widget _buildResponsiveLayout(List<Widget> screens) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        bool isDesktop = constraints.maxWidth > 600;
+        return Scaffold(
+          backgroundColor: Colors.white, // Dodane białe tło
+          body: Row(
+            children: [
+              if (isDesktop) _buildDesktopNavigationBar(),
+              Expanded(
+                child: Container(
+                  color: Colors.white, // Dodane białe tło
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isDesktop ? 800 : double.infinity),
+                      child: screens[_selectedIndex],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          bottomNavigationBar: isDesktop ? null : _buildMobileNavigationBar(),
+        );
+      },
+    );
+  }
+
+  Widget _buildDesktopNavigationBar() {
     return Container(
-      height: 80,
+      width: 100,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white, // Zmienione na białe tło
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.1),
+            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor cienia na bardziej neutralny
             blurRadius: 20,
-            offset: const Offset(0, -2),
+            offset: const Offset(2, 0),
           ),
         ],
         border: Border(
-          top: BorderSide(
-            color: Colors.blue.withOpacity(0.1),
+          right: BorderSide(
+            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor obramowania
             width: 1,
           ),
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          _buildNavItem(
+          const SizedBox(height: 30),
+          _buildDesktopNavItem(
             index: 0,
             icon: Icons.home_outlined,
             activeIcon: Icons.home,
             label: 'Home',
           ),
-          _buildNavItem(
+          _buildDesktopNavItem(
             index: 1,
             icon: Icons.bar_chart_outlined,
             activeIcon: Icons.bar_chart,
             label: 'Stats',
           ),
-          _buildNavItem(
+          _buildDesktopNavItem(
             index: 2,
             icon: Icons.history_outlined,
             activeIcon: Icons.history,
             label: 'History',
           ),
-          _buildNavItem(
+          _buildDesktopNavItem(
             index: 3,
             icon: Icons.calculate_outlined,
             activeIcon: Icons.calculate,
             label: 'Auto Calc',
           ),
-          _buildNavItem(
+          _buildDesktopNavItem(
             index: 4,
             icon: Icons.settings_outlined,
             activeIcon: Icons.settings,
@@ -231,7 +255,138 @@ class _WaterTrackerAppState extends State<WaterTrackerApp> {
     );
   }
 
-  Widget _buildNavItem({
+  Widget _buildDesktopNavItem({
+    required int index,
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+  }) {
+    bool isSelected = _selectedIndex == index;
+    
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _onItemTapped(index),
+          splashColor: Colors.blue.withOpacity(0.1),
+          highlightColor: Colors.blue.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            decoration: BoxDecoration(
+              color: isSelected ? Colors.blue[50] : Colors.transparent, // Delikatne niebieskie tło dla aktywnego elementu
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: isSelected
+                      ? BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Colors.blue[500]!, Colors.lightBlue[700]!],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.blue.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        )
+                      : BoxDecoration(
+                          color: Colors.transparent,
+                          shape: BoxShape.circle,
+                        ),
+                  child: Icon(
+                    isSelected ? activeIcon : icon,
+                    size: 22,
+                    color: isSelected ? Colors.white : Colors.blue[700]!.withOpacity(0.7),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 11,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected ? Colors.blue[800] : Colors.blue[700]!.withOpacity(0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileNavigationBar() {
+    return Container(
+      height: 80,
+      decoration: BoxDecoration(
+        color: Colors.white, // Zapewnione białe tło
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor cienia
+            blurRadius: 20,
+            offset: const Offset(0, -2),
+          ),
+        ],
+        border: Border(
+          top: BorderSide(
+            color: Colors.grey.withOpacity(0.1), // Zmieniony kolor obramowania
+            width: 1,
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _buildMobileNavItem(
+            index: 0,
+            icon: Icons.home_outlined,
+            activeIcon: Icons.home,
+            label: 'Home',
+          ),
+          _buildMobileNavItem(
+            index: 1,
+            icon: Icons.bar_chart_outlined,
+            activeIcon: Icons.bar_chart,
+            label: 'Stats',
+          ),
+          _buildMobileNavItem(
+            index: 2,
+            icon: Icons.history_outlined,
+            activeIcon: Icons.history,
+            label: 'History',
+          ),
+          _buildMobileNavItem(
+            index: 3,
+            icon: Icons.calculate_outlined,
+            activeIcon: Icons.calculate,
+            label: 'Auto Calc',
+          ),
+          _buildMobileNavItem(
+            index: 4,
+            icon: Icons.settings_outlined,
+            activeIcon: Icons.settings,
+            label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileNavItem({
     required int index,
     required IconData icon,
     required IconData activeIcon,
